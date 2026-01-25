@@ -22,7 +22,7 @@ gem "cssbundling-rails"
 gem "jbuilder"
 
 # Authentication
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 
 # Authorization
 gem "pundit", "~> 2.3"
