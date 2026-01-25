@@ -1,6 +1,6 @@
 class Project < ApplicationRecord
   # Associations
-  belongs_to :department, optional: true
+  belongs_to :department, optional: true, counter_cache: true
   has_many :tasks, dependent: :destroy
 
   # Enums

@@ -19,6 +19,8 @@ class WorkSession < ApplicationRecord
   # Callbacks
   before_validation :set_started_at, on: :create
   after_create :log_session_start
+  after_save :invalidate_user_hours_cache
+  after_destroy :invalidate_user_hours_cache
 
   # Scopes
   scope :today, -> { where(started_at: Date.current.all_day) }
@@ -191,5 +193,9 @@ class WorkSession < ApplicationRecord
 
   def log_session_start
     log_activity(:session_start)
+  end
+
+  def invalidate_user_hours_cache
+    user&.invalidate_hours_cache!
   end
 end

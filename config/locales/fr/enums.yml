@@ -1,0 +1,73 @@
+fr:
+  enums:
+    user:
+      role:
+        employee: "Employé"
+        manager: "Manager"
+        admin: "Administrateur"
+
+    task:
+      status:
+        pending: "En attente"
+        in_progress: "En cours"
+        completed: "Terminé"
+        blocked: "Bloqué"
+      priority:
+        low: "Basse"
+        medium: "Moyenne"
+        high: "Haute"
+        urgent: "Urgente"
+
+    work_session:
+      status:
+        active: "Active"
+        paused: "En pause"
+        completed: "Terminée"
+
+    project:
+      status:
+        active: "Actif"
+        completed: "Terminé"
+        archived: "Archivé"
+
+    time_adjustment:
+      status:
+        pending: "En attente"
+        approved: "Approuvé"
+        rejected: "Rejeté"
+      adjustment_type:
+        add_missed_time: "Ajouter du temps manqué"
+        modify_session_start: "Modifier l'heure de début"
+        modify_session_end: "Modifier l'heure de fin"
+        modify_break_duration: "Modifier la durée de pause"
+        add_manual_entry: "Ajouter une entrée manuelle"
+
+    screenshot:
+      activity_level:
+        idle: "Inactif"
+        active: "Actif"
+        away: "Absent"
+
+    notification:
+      notification_type:
+        long_idle: "Longue inactivité"
+        missed_shift: "Quart manqué"
+        extended_break: "Pause prolongée"
+        session_auto_ended: "Session terminée automatiquement"
+        adjustment_requested: "Ajustement demandé"
+        adjustment_approved: "Ajustement approuvé"
+        adjustment_rejected: "Ajustement rejeté"
+
+    activity_log:
+      activity_type:
+        session_start: "Début de session"
+        session_end: "Fin de session"
+        break_start: "Début de pause"
+        break_end: "Fin de pause"
+        app_switch: "Changement d'application"
+        idle_start: "Début d'inactivité"
+        idle_end: "Fin d'inactivité"
+        task_start: "Début de tâche"
+        task_stop: "Fin de tâche"
+        heartbeat: "Signal de vie"
+        screenshot: "Capture d'écran"

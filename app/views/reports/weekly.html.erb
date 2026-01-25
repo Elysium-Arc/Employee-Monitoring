@@ -45,10 +45,37 @@
     </div>
   </div>
 
+  <!-- Charts Section -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Weekly Hours Trend Chart -->
+    <div class="bg-white shadow rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4"><%= t('views.reports.weekly_hours_trend') %></h3>
+      <div class="h-64">
+        <canvas
+          data-controller="chart"
+          data-chart-type-value="bar"
+          data-chart-data-value="<%= weekly_chart_data(@daily_stats).to_json %>"
+        ></canvas>
+      </div>
+    </div>
+
+    <!-- Sessions Trend Chart -->
+    <div class="bg-white shadow rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4"><%= t('views.reports.total_sessions') %></h3>
+      <div class="h-64">
+        <canvas
+          data-controller="chart"
+          data-chart-type-value="line"
+          data-chart-data-value="<%= sessions_trend_chart_data(@daily_stats).to_json %>"
+        ></canvas>
+      </div>
+    </div>
+  </div>
+
   <!-- Daily Breakdown -->
   <div class="bg-white shadow rounded-lg overflow-hidden">
     <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-      <h3 class="text-lg font-semibold text-gray-900">Daily Breakdown</h3>
+      <h3 class="text-lg font-semibold text-gray-900"><%= t('views.reports.daily_breakdown') %></h3>
     </div>
     <table class="min-w-full divide-y divide-gray-200">
       <thead class="bg-gray-50">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_24_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_25_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -76,8 +76,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_24_000005) do
     t.time "expected_shift_start", default: "2000-01-01 09:00:00"
     t.bigint "manager_id"
     t.string "name", null: false
+    t.integer "projects_count", default: 0, null: false
     t.integer "shift_grace_period_minutes", default: 30
     t.datetime "updated_at", null: false
+    t.integer "users_count", default: 0, null: false
     t.index ["manager_id"], name: "index_departments_on_manager_id"
     t.index ["name"], name: "index_departments_on_name", unique: true
   end
@@ -134,6 +136,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_24_000005) do
     t.text "description"
     t.string "name", null: false
     t.integer "status", default: 0, null: false
+    t.integer "tasks_count", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["deadline"], name: "index_projects_on_deadline"
     t.index ["department_id", "status"], name: "index_projects_on_department_id_and_status"
@@ -187,6 +190,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_24_000005) do
     t.integer "priority", default: 1, null: false
     t.bigint "project_id"
     t.integer "status", default: 0, null: false
+    t.integer "task_time_entries_count", default: 0, null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id"
@@ -239,11 +243,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_24_000005) do
     t.string "last_name"
     t.datetime "last_sign_in_at"
     t.string "last_sign_in_ip"
+    t.string "locale", default: "en"
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
     t.integer "role", default: 0, null: false
     t.integer "sign_in_count", default: 0, null: false
+    t.integer "tasks_count", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["active"], name: "index_users_on_active"
     t.index ["department_id"], name: "index_users_on_department_id"
@@ -267,12 +273,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_24_000005) do
     t.datetime "created_at", null: false
     t.datetime "ended_at"
     t.text "notes"
+    t.integer "screenshots_count", default: 0, null: false
     t.datetime "started_at", null: false
     t.integer "status", default: 0, null: false
     t.integer "total_active_seconds", default: 0, null: false
     t.integer "total_idle_seconds", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.integer "work_breaks_count", default: 0, null: false
     t.index ["started_at"], name: "index_work_sessions_on_started_at"
     t.index ["status"], name: "index_work_sessions_on_status"
     t.index ["user_id", "started_at"], name: "index_work_sessions_on_user_id_and_started_at"

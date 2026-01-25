@@ -1,7 +1,7 @@
 class Task < ApplicationRecord
   # Associations
-  belongs_to :user, optional: true
-  belongs_to :project, optional: true
+  belongs_to :user, optional: true, counter_cache: true
+  belongs_to :project, optional: true, counter_cache: true
   has_many :task_time_entries, dependent: :destroy
 
   # Enums

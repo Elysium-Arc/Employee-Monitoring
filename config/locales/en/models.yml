@@ -1,0 +1,164 @@
+en:
+  activerecord:
+    models:
+      user:
+        one: "User"
+        other: "Users"
+      department:
+        one: "Department"
+        other: "Departments"
+      project:
+        one: "Project"
+        other: "Projects"
+      task:
+        one: "Task"
+        other: "Tasks"
+      work_session:
+        one: "Work Session"
+        other: "Work Sessions"
+      screenshot:
+        one: "Screenshot"
+        other: "Screenshots"
+      work_break:
+        one: "Break"
+        other: "Breaks"
+      task_time_entry:
+        one: "Time Entry"
+        other: "Time Entries"
+      activity_log:
+        one: "Activity Log"
+        other: "Activity Logs"
+      notification:
+        one: "Notification"
+        other: "Notifications"
+      notification_preference:
+        one: "Notification Preference"
+        other: "Notification Preferences"
+      time_adjustment:
+        one: "Time Adjustment"
+        other: "Time Adjustments"
+      agent_token:
+        one: "Agent Token"
+        other: "Agent Tokens"
+
+    attributes:
+      user:
+        first_name: "First name"
+        last_name: "Last name"
+        email: "Email"
+        password: "Password"
+        password_confirmation: "Password confirmation"
+        current_password: "Current password"
+        role: "Role"
+        department: "Department"
+        active: "Active"
+        locale: "Language"
+        avatar: "Avatar"
+
+      department:
+        name: "Name"
+        description: "Description"
+        manager: "Manager"
+        expected_shift_start: "Expected shift start"
+        shift_grace_period_minutes: "Shift grace period"
+
+      project:
+        name: "Name"
+        description: "Description"
+        department: "Department"
+        status: "Status"
+        deadline: "Deadline"
+
+      task:
+        title: "Title"
+        description: "Description"
+        status: "Status"
+        priority: "Priority"
+        due_date: "Due date"
+        estimated_hours: "Estimated hours"
+        user: "Assignee"
+        project: "Project"
+
+      work_session:
+        started_at: "Started at"
+        ended_at: "Ended at"
+        status: "Status"
+        total_active_seconds: "Active time"
+        total_idle_seconds: "Idle time"
+        notes: "Notes"
+        user: "User"
+
+      screenshot:
+        captured_at: "Captured at"
+        activity_level: "Activity level"
+        keystrokes: "Keystrokes"
+        mouse_clicks: "Mouse clicks"
+        current_app_name: "Application"
+        current_window_title: "Window title"
+        image: "Image"
+
+      work_break:
+        started_at: "Started at"
+        ended_at: "Ended at"
+
+      task_time_entry:
+        started_at: "Started at"
+        ended_at: "Ended at"
+        duration_seconds: "Duration"
+        notes: "Notes"
+        task: "Task"
+        user: "User"
+        work_session: "Work session"
+
+      activity_log:
+        activity_type: "Activity type"
+        metadata: "Metadata"
+        user: "User"
+        work_session: "Work session"
+
+      notification:
+        notification_type: "Type"
+        title: "Title"
+        message: "Message"
+        read_at: "Read at"
+        recipient: "Recipient"
+        actor: "Actor"
+
+      notification_preference:
+        idle_threshold_minutes: "Idle threshold"
+        extended_break_threshold_minutes: "Extended break threshold"
+        quiet_hours_start: "Quiet hours start"
+        quiet_hours_end: "Quiet hours end"
+
+      time_adjustment:
+        adjustment_type: "Type"
+        reason: "Reason"
+        original_value: "Original value"
+        requested_value: "Requested value"
+        status: "Status"
+        reviewer_notes: "Reviewer notes"
+        user: "User"
+        reviewer: "Reviewer"
+
+      agent_token:
+        device_name: "Device name"
+        last_used_at: "Last used"
+        revoked_at: "Revoked at"
+
+    errors:
+      models:
+        user:
+          attributes:
+            email:
+              taken: "has already been taken"
+              invalid: "is not a valid email address"
+            password:
+              too_short: "is too short (minimum is %{count} characters)"
+        task:
+          attributes:
+            title:
+              blank: "can't be blank"
+        department:
+          attributes:
+            name:
+              taken: "has already been taken"

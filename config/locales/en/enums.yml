@@ -1,0 +1,73 @@
+en:
+  enums:
+    user:
+      role:
+        employee: "Employee"
+        manager: "Manager"
+        admin: "Administrator"
+
+    task:
+      status:
+        pending: "Pending"
+        in_progress: "In Progress"
+        completed: "Completed"
+        blocked: "Blocked"
+      priority:
+        low: "Low"
+        medium: "Medium"
+        high: "High"
+        urgent: "Urgent"
+
+    work_session:
+      status:
+        active: "Active"
+        paused: "Paused"
+        completed: "Completed"
+
+    project:
+      status:
+        active: "Active"
+        completed: "Completed"
+        archived: "Archived"
+
+    time_adjustment:
+      status:
+        pending: "Pending"
+        approved: "Approved"
+        rejected: "Rejected"
+      adjustment_type:
+        add_missed_time: "Add Missed Time"
+        modify_session_start: "Modify Start Time"
+        modify_session_end: "Modify End Time"
+        modify_break_duration: "Modify Break Duration"
+        add_manual_entry: "Add Manual Entry"
+
+    screenshot:
+      activity_level:
+        idle: "Idle"
+        active: "Active"
+        away: "Away"
+
+    notification:
+      notification_type:
+        long_idle: "Long Idle"
+        missed_shift: "Missed Shift"
+        extended_break: "Extended Break"
+        session_auto_ended: "Session Auto Ended"
+        adjustment_requested: "Adjustment Requested"
+        adjustment_approved: "Adjustment Approved"
+        adjustment_rejected: "Adjustment Rejected"
+
+    activity_log:
+      activity_type:
+        session_start: "Session Start"
+        session_end: "Session End"
+        break_start: "Break Start"
+        break_end: "Break End"
+        app_switch: "App Switch"
+        idle_start: "Idle Start"
+        idle_end: "Idle End"
+        task_start: "Task Start"
+        task_stop: "Task Stop"
+        heartbeat: "Heartbeat"
+        screenshot: "Screenshot"

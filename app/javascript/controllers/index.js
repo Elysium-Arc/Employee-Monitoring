@@ -18,6 +18,7 @@ import NotificationSettingsController from "./notification_settings_controller"
 import TimeAdjustmentFormController from "./time_adjustment_form_controller"
 import ApprovalController from "./approval_controller"
 import FiltersController from "./filters_controller"
+import ChartController from "./chart_controller"
 
 application.register("timer", TimerController)
 application.register("dropdown", DropdownController)
@@ -33,3 +34,4 @@ application.register("notification-settings", NotificationSettingsController)
 application.register("time-adjustment-form", TimeAdjustmentFormController)
 application.register("approval", ApprovalController)
 application.register("filters", FiltersController)
+application.register("chart", ChartController)

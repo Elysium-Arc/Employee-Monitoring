@@ -1,0 +1,66 @@
+fr:
+  controllers:
+    tasks:
+      created: "La tâche a été créée avec succès."
+      updated: "La tâche a été mise à jour avec succès."
+      destroyed: "La tâche a été supprimée avec succès."
+      tracking_started: "Suivi démarré : %{title}"
+      tracking_stopped: "Suivi arrêté : %{title}"
+      must_have_session: "Vous devez avoir une session de travail active pour suivre le temps."
+      completed: "Tâche marquée comme terminée."
+      blocked: "La tâche a été bloquée."
+      unblocked: "La tâche a été débloquée."
+      assigned: "La tâche a été assignée."
+
+    departments:
+      created: "Le département a été créé avec succès."
+      updated: "Le département a été mis à jour avec succès."
+      destroyed: "Le département a été supprimé avec succès."
+
+    projects:
+      created: "Le projet a été créé avec succès."
+      updated: "Le projet a été mis à jour avec succès."
+      destroyed: "Le projet a été supprimé avec succès."
+      completed: "Projet marqué comme terminé."
+      archived: "Le projet a été archivé."
+      reopened: "Le projet a été rouvert."
+
+    users:
+      created: "L'utilisateur a été créé avec succès."
+      updated: "L'utilisateur a été mis à jour avec succès."
+      destroyed: "L'utilisateur a été supprimé avec succès."
+      activated: "L'utilisateur a été activé."
+      deactivated: "L'utilisateur a été désactivé."
+
+    work_sessions:
+      started: "Session de travail démarrée."
+      paused: "Session de travail en pause."
+      resumed: "Session de travail reprise."
+      completed: "Session de travail terminée."
+      already_active: "Vous avez déjà une session de travail active."
+      no_active_session: "Aucune session de travail active trouvée."
+
+    time_entries:
+      started: "Suivi du temps démarré."
+      stopped: "Suivi du temps arrêté."
+      updated: "Entrée de temps mise à jour."
+      created: "L'entrée de temps a été créée avec succès."
+      destroyed: "L'entrée de temps a été supprimée avec succès."
+
+    time_adjustments:
+      created: "Demande d'ajustement de temps soumise."
+      approved: "Ajustement de temps approuvé."
+      rejected: "Ajustement de temps rejeté."
+      already_reviewed: "Cet ajustement a déjà été examiné."
+
+    notifications:
+      marked_read: "Notification marquée comme lue."
+      all_marked_read: "Toutes les notifications marquées comme lues."
+
+    settings:
+      updated: "Les paramètres ont été mis à jour avec succès."
+
+    sessions:
+      signed_in: "Connecté avec succès."
+      signed_out: "Déconnecté avec succès."
+      invalid: "Email ou mot de passe invalide."

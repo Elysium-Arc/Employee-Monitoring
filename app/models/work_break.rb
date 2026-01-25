@@ -2,7 +2,7 @@
 
 class WorkBreak < ApplicationRecord
   # Associations
-  belongs_to :work_session
+  belongs_to :work_session, counter_cache: true
 
   # Validations
   validates :started_at, presence: true

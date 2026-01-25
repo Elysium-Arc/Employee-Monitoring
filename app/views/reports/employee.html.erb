@@ -17,11 +17,27 @@
     <p class="mt-1 text-sm text-gray-500">Individual employee performance summary</p>
   </div>
 
+  <!-- Top Performers Chart -->
+  <% if @users.any? %>
+    <div class="bg-white shadow rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4"><%= t('views.reports.top_performers') %></h3>
+      <div class="h-80">
+        <% user_reports = @users.map { |u| { user: u, total_hours: u.this_week_worked_hours } }.sort_by { |r| -r[:total_hours] } %>
+        <canvas
+          data-controller="chart"
+          data-chart-type-value="bar"
+          data-chart-data-value="<%= employee_hours_chart_data(user_reports).to_json %>"
+          data-chart-options-value="<%= { indexAxis: 'y' }.to_json %>"
+        ></canvas>
+      </div>
+    </div>
+  <% end %>
+
   <div class="bg-white shadow rounded-lg overflow-hidden">
     <table class="min-w-full divide-y divide-gray-200">
       <thead class="bg-gray-50">
         <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Employee</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><%= t('views.users.title').singularize %></th>
           <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Department</th>
           <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Today</th>
           <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">This Week</th>

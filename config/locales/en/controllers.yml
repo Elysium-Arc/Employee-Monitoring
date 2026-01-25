@@ -1,0 +1,66 @@
+en:
+  controllers:
+    tasks:
+      created: "Task was successfully created."
+      updated: "Task was successfully updated."
+      destroyed: "Task was successfully deleted."
+      tracking_started: "Started tracking: %{title}"
+      tracking_stopped: "Stopped tracking: %{title}"
+      must_have_session: "You must have an active work session to track time."
+      completed: "Task marked as completed."
+      blocked: "Task has been blocked."
+      unblocked: "Task has been unblocked."
+      assigned: "Task has been assigned."
+
+    departments:
+      created: "Department was successfully created."
+      updated: "Department was successfully updated."
+      destroyed: "Department was successfully deleted."
+
+    projects:
+      created: "Project was successfully created."
+      updated: "Project was successfully updated."
+      destroyed: "Project was successfully deleted."
+      completed: "Project marked as completed."
+      archived: "Project has been archived."
+      reopened: "Project has been reopened."
+
+    users:
+      created: "User was successfully created."
+      updated: "User was successfully updated."
+      destroyed: "User was successfully deleted."
+      activated: "User has been activated."
+      deactivated: "User has been deactivated."
+
+    work_sessions:
+      started: "Work session started."
+      paused: "Work session paused."
+      resumed: "Work session resumed."
+      completed: "Work session completed."
+      already_active: "You already have an active work session."
+      no_active_session: "No active work session found."
+
+    time_entries:
+      started: "Time tracking started."
+      stopped: "Time tracking stopped."
+      updated: "Time entry updated."
+      created: "Time entry was successfully created."
+      destroyed: "Time entry was successfully deleted."
+
+    time_adjustments:
+      created: "Time adjustment request submitted."
+      approved: "Time adjustment approved."
+      rejected: "Time adjustment rejected."
+      already_reviewed: "This adjustment has already been reviewed."
+
+    notifications:
+      marked_read: "Notification marked as read."
+      all_marked_read: "All notifications marked as read."
+
+    settings:
+      updated: "Settings were successfully updated."
+
+    sessions:
+      signed_in: "Signed in successfully."
+      signed_out: "Signed out successfully."
+      invalid: "Invalid email or password."

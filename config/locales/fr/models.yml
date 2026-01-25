@@ -1,0 +1,164 @@
+fr:
+  activerecord:
+    models:
+      user:
+        one: "Utilisateur"
+        other: "Utilisateurs"
+      department:
+        one: "Département"
+        other: "Départements"
+      project:
+        one: "Projet"
+        other: "Projets"
+      task:
+        one: "Tâche"
+        other: "Tâches"
+      work_session:
+        one: "Session de travail"
+        other: "Sessions de travail"
+      screenshot:
+        one: "Capture d'écran"
+        other: "Captures d'écran"
+      work_break:
+        one: "Pause"
+        other: "Pauses"
+      task_time_entry:
+        one: "Entrée de temps"
+        other: "Entrées de temps"
+      activity_log:
+        one: "Journal d'activité"
+        other: "Journaux d'activité"
+      notification:
+        one: "Notification"
+        other: "Notifications"
+      notification_preference:
+        one: "Préférence de notification"
+        other: "Préférences de notification"
+      time_adjustment:
+        one: "Ajustement de temps"
+        other: "Ajustements de temps"
+      agent_token:
+        one: "Jeton d'agent"
+        other: "Jetons d'agent"
+
+    attributes:
+      user:
+        first_name: "Prénom"
+        last_name: "Nom"
+        email: "Email"
+        password: "Mot de passe"
+        password_confirmation: "Confirmation du mot de passe"
+        current_password: "Mot de passe actuel"
+        role: "Rôle"
+        department: "Département"
+        active: "Actif"
+        locale: "Langue"
+        avatar: "Avatar"
+
+      department:
+        name: "Nom"
+        description: "Description"
+        manager: "Manager"
+        expected_shift_start: "Début de quart prévu"
+        shift_grace_period_minutes: "Période de grâce du quart"
+
+      project:
+        name: "Nom"
+        description: "Description"
+        department: "Département"
+        status: "Statut"
+        deadline: "Date limite"
+
+      task:
+        title: "Titre"
+        description: "Description"
+        status: "Statut"
+        priority: "Priorité"
+        due_date: "Date d'échéance"
+        estimated_hours: "Heures estimées"
+        user: "Assigné à"
+        project: "Projet"
+
+      work_session:
+        started_at: "Démarrée à"
+        ended_at: "Terminée à"
+        status: "Statut"
+        total_active_seconds: "Temps actif"
+        total_idle_seconds: "Temps d'inactivité"
+        notes: "Notes"
+        user: "Utilisateur"
+
+      screenshot:
+        captured_at: "Capturé à"
+        activity_level: "Niveau d'activité"
+        keystrokes: "Frappes clavier"
+        mouse_clicks: "Clics souris"
+        current_app_name: "Application"
+        current_window_title: "Titre de fenêtre"
+        image: "Image"
+
+      work_break:
+        started_at: "Démarrée à"
+        ended_at: "Terminée à"
+
+      task_time_entry:
+        started_at: "Démarré à"
+        ended_at: "Terminé à"
+        duration_seconds: "Durée"
+        notes: "Notes"
+        task: "Tâche"
+        user: "Utilisateur"
+        work_session: "Session de travail"
+
+      activity_log:
+        activity_type: "Type d'activité"
+        metadata: "Métadonnées"
+        user: "Utilisateur"
+        work_session: "Session de travail"
+
+      notification:
+        notification_type: "Type"
+        title: "Titre"
+        message: "Message"
+        read_at: "Lu à"
+        recipient: "Destinataire"
+        actor: "Auteur"
+
+      notification_preference:
+        idle_threshold_minutes: "Seuil d'inactivité"
+        extended_break_threshold_minutes: "Seuil de pause prolongée"
+        quiet_hours_start: "Début des heures calmes"
+        quiet_hours_end: "Fin des heures calmes"
+
+      time_adjustment:
+        adjustment_type: "Type"
+        reason: "Raison"
+        original_value: "Valeur originale"
+        requested_value: "Valeur demandée"
+        status: "Statut"
+        reviewer_notes: "Notes du réviseur"
+        user: "Utilisateur"
+        reviewer: "Réviseur"
+
+      agent_token:
+        device_name: "Nom de l'appareil"
+        last_used_at: "Dernière utilisation"
+        revoked_at: "Révoqué à"
+
+    errors:
+      models:
+        user:
+          attributes:
+            email:
+              taken: "est déjà utilisé"
+              invalid: "n'est pas une adresse email valide"
+            password:
+              too_short: "est trop court (minimum %{count} caractères)"
+        task:
+          attributes:
+            title:
+              blank: "ne peut pas être vide"
+        department:
+          attributes:
+            name:
+              taken: "est déjà utilisé"

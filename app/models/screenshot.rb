@@ -1,6 +1,6 @@
 class Screenshot < ApplicationRecord
   # Associations
-  belongs_to :work_session
+  belongs_to :work_session, counter_cache: true
   belongs_to :user
   has_one_attached :image
 

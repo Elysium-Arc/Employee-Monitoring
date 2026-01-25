@@ -1,6 +1,6 @@
 class TaskTimeEntry < ApplicationRecord
   # Associations
-  belongs_to :task, optional: true
+  belongs_to :task, optional: true, counter_cache: true
   belongs_to :work_session, optional: true
   belongs_to :user
 

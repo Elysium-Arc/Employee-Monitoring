@@ -56,10 +56,24 @@
     </div>
   </div>
 
+  <!-- Activity Breakdown Chart -->
+  <% if @screenshot_count > 0 %>
+    <div class="bg-white shadow rounded-lg p-6">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4"><%= t('views.reports.activity_breakdown') %></h3>
+      <div class="h-64 max-w-md mx-auto">
+        <canvas
+          data-controller="chart"
+          data-chart-type-value="pie"
+          data-chart-data-value="<%= activity_breakdown_chart_data(@screenshots).to_json %>"
+        ></canvas>
+      </div>
+    </div>
+  <% end %>
+
   <!-- Sessions Table -->
   <div class="bg-white shadow rounded-lg overflow-hidden">
     <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-      <h3 class="text-lg font-semibold text-gray-900">Work Sessions</h3>
+      <h3 class="text-lg font-semibold text-gray-900"><%= t('views.work_sessions.title') %></h3>
     </div>
     <% if @sessions.any? %>
       <table class="min-w-full divide-y divide-gray-200">

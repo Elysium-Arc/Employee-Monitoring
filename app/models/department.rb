@@ -13,9 +13,35 @@ class Department < ApplicationRecord
   scope :without_manager, -> { where(manager_id: nil) }
   scope :ordered, -> { order(:name) }
 
+  # Scope with preloaded stats for dashboard optimization
+  scope :with_today_stats, -> {
+    select(
+      "departments.*",
+      "(SELECT COUNT(*) FROM users WHERE users.department_id = departments.id AND users.active = true) AS cached_employee_count",
+      "(SELECT COUNT(DISTINCT work_sessions.user_id) FROM work_sessions
+        INNER JOIN users ON users.id = work_sessions.user_id
+        WHERE users.department_id = departments.id
+        AND work_sessions.status IN (0, 1)
+        AND work_sessions.started_at >= '#{Date.current.beginning_of_day}'
+       ) AS cached_working_count",
+      "(SELECT COALESCE(SUM(work_sessions.total_active_seconds), 0) FROM work_sessions
+        INNER JOIN users ON users.id = work_sessions.user_id
+        WHERE users.department_id = departments.id
+        AND users.active = true
+        AND work_sessions.started_at >= '#{Date.current.beginning_of_day}'
+        AND work_sessions.started_at < '#{Date.current.end_of_day}'
+       ) AS cached_today_seconds"
+    )
+  }
+
   # Instance methods
   def employee_count
-    users.active.count
+    # Use counter cache if available, otherwise query
+    if has_attribute?(:cached_employee_count)
+      cached_employee_count.to_i
+    else
+      users_count > 0 ? users_count : users.active.count
+    end
   end
 
   def active_employees
@@ -23,11 +49,26 @@ class Department < ApplicationRecord
   end
 
   def currently_working_count
-    users.active.currently_working.distinct.count
+    if has_attribute?(:cached_working_count)
+      cached_working_count.to_i
+    else
+      users.active.currently_working.distinct.count
+    end
   end
 
   def today_total_hours
-    users.active.sum { |user| user.today_worked_hours }
+    if has_attribute?(:cached_today_seconds)
+      (cached_today_seconds.to_i / 3600.0).round(2)
+    else
+      calculate_today_total_hours
+    end
+  end
+
+  def calculate_today_total_hours
+    WorkSession.joins(:user)
+               .where(users: { department_id: id, active: true })
+               .where(started_at: Date.current.all_day)
+               .sum(:total_active_seconds) / 3600.0
   end
 
   def active_projects

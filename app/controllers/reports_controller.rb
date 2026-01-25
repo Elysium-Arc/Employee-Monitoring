@@ -18,7 +18,8 @@ class ReportsController < ApplicationController
                                          .order(started_at: :desc)
     @total_hours = (@sessions.sum(&:duration) / 3600.0).round(1)
     @active_employees = @sessions.map(&:user_id).uniq.count
-    @screenshot_count = Screenshot.where(captured_at: @date.all_day).count
+    @screenshots = Screenshot.where(captured_at: @date.all_day)
+    @screenshot_count = @screenshots.count
   end
 
   def weekly
@@ -48,7 +49,7 @@ class ReportsController < ApplicationController
   end
 
   def department
-    @departments = policy_scope(Department).includes(:manager, :projects).ordered
+    @departments = policy_scope(Department).includes(:manager, :projects).with_today_stats.ordered
   end
 
   def export
@@ -95,23 +96,51 @@ class ReportsController < ApplicationController
 
   private
 
+  # Optimized version using database aggregation instead of N+1 queries
   def generate_user_reports(users, start_date, end_date)
+    user_ids = users.pluck(:id)
+    date_range = start_date.beginning_of_day..end_date.end_of_day
+
+    # Aggregate all session stats in one query
+    session_stats = WorkSession.where(user_id: user_ids, started_at: date_range)
+                               .group(:user_id)
+                               .select(
+                                 :user_id,
+                                 "SUM(total_active_seconds) as total_active",
+                                 "SUM(total_idle_seconds) as total_idle",
+                                 "COUNT(*) as session_count"
+                               ).index_by(&:user_id)
+
+    # Get screenshot counts in one query
+    screenshot_counts = Screenshot.where(user_id: user_ids)
+                                  .between_dates(start_date, end_date)
+                                  .group(:user_id)
+                                  .count
+
+    # Get completed task counts in one query
+    task_counts = Task.where(user_id: user_ids, status: :completed)
+                      .where(updated_at: date_range)
+                      .group(:user_id)
+                      .count
+
     users.map do |user|
-      sessions = user.work_sessions.where(started_at: start_date.beginning_of_day..end_date.end_of_day)
+      stats = session_stats[user.id]
       {
         user: user,
-        total_hours: sessions.sum(:total_active_seconds) / 3600.0,
-        idle_hours: sessions.sum(:total_idle_seconds) / 3600.0,
-        sessions: sessions.count,
-        screenshots: user.screenshots.between_dates(start_date, end_date).count,
-        tasks_completed: user.tasks.where(status: :completed, updated_at: start_date.beginning_of_day..end_date.end_of_day).count
+        total_hours: (stats&.total_active.to_i / 3600.0).round(2),
+        idle_hours: (stats&.total_idle.to_i / 3600.0).round(2),
+        sessions: stats&.session_count.to_i,
+        screenshots: screenshot_counts[user.id] || 0,
+        tasks_completed: task_counts[user.id] || 0
       }
     end.sort_by { |r| -r[:total_hours] }
   end
 
   def calculate_total_hours(users, start_date, end_date)
-    users.sum do |user|
-      user.work_sessions.where(started_at: start_date.beginning_of_day..end_date.end_of_day).sum(:total_active_seconds)
-    end / 3600.0
+    user_ids = users.pluck(:id)
+    date_range = start_date.beginning_of_day..end_date.end_of_day
+
+    WorkSession.where(user_id: user_ids, started_at: date_range)
+               .sum(:total_active_seconds) / 3600.0
   end
 end

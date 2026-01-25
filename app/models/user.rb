@@ -5,7 +5,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable, :trackable
 
   # Associations
-  belongs_to :department, optional: true
+  belongs_to :department, optional: true, counter_cache: true
   has_many :work_sessions, dependent: :destroy
   has_many :screenshots, dependent: :destroy
   has_many :tasks, dependent: :nullify
@@ -154,5 +154,33 @@ class User < ApplicationRecord
     else
       TimeAdjustment.pending_review.for_department(department)
     end
+  end
+
+  # Caching methods for performance optimization
+  def cached_today_hours
+    Rails.cache.fetch(today_hours_cache_key, expires_in: 5.minutes) do
+      today_worked_hours
+    end
+  end
+
+  def cached_week_hours
+    Rails.cache.fetch(week_hours_cache_key, expires_in: 5.minutes) do
+      this_week_worked_hours
+    end
+  end
+
+  def invalidate_hours_cache!
+    Rails.cache.delete(today_hours_cache_key)
+    Rails.cache.delete(week_hours_cache_key)
+  end
+
+  private
+
+  def today_hours_cache_key
+    "user/#{id}/today_hours/#{Date.current}"
+  end
+
+  def week_hours_cache_key
+    "user/#{id}/week_hours/#{Date.current.beginning_of_week}"
   end
 end
