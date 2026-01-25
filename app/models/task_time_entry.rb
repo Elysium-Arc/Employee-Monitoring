@@ -18,17 +18,17 @@ class TaskTimeEntry < ApplicationRecord
   # Scopes
   scope :active, -> { where(ended_at: nil) }
   scope :completed, -> { where.not(ended_at: nil) }
-  scope :today, -> { where(started_at: Date.current.all_day) }
-  scope :this_week, -> { where(started_at: Date.current.all_week) }
-  scope :this_month, -> { where(started_at: Date.current.all_month) }
+  scope :today, -> { where(started_at: Time.current.all_day) }
+  scope :this_week, -> { where(started_at: Time.current.all_week) }
+  scope :this_month, -> { where(started_at: Time.current.all_month) }
   scope :between_dates, ->(start_date, end_date) { where(started_at: start_date.beginning_of_day..end_date.end_of_day) }
   scope :recent, -> { order(started_at: :desc) }
   scope :for_user, ->(user_id) { where(user_id: user_id) }
   scope :for_task, ->(task_id) { where(task_id: task_id) }
   scope :with_task, -> { where.not(task_id: nil) }
   scope :without_task, -> { where(task_id: nil) }
-  scope :by_date, ->(date) { where(started_at: date.all_day) }
-  scope :by_week, ->(date) { where(started_at: date.all_week) }
+  scope :by_date, ->(date) { where(started_at: date.to_time.all_day) }
+  scope :by_week, ->(date) { where(started_at: date.to_time.all_week) }
 
   # Instance methods
   def active?

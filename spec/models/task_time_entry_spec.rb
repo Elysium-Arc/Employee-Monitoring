@@ -14,7 +14,12 @@ RSpec.describe TaskTimeEntry, type: :model do
   end
 
   describe "validations" do
-    it { should validate_presence_of(:started_at) }
+    it "auto-sets started_at on create" do
+      entry = build(:task_time_entry, started_at: nil, task: task, user: user)
+      entry.valid?
+      expect(entry.started_at).to be_present
+    end
+
     it { should validate_numericality_of(:duration_seconds).is_greater_than_or_equal_to(0) }
 
     context "when task_id is nil" do

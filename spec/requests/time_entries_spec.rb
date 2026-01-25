@@ -219,10 +219,10 @@ RSpec.describe "TimeEntries", type: :request do
           expect(TaskTimeEntry.last.work_session).to eq(work_session)
         end
 
-        it "creates entry without work session when session is paused" do
+        it "still associates entry with work session when session is paused" do
           work_session.update!(status: :paused)
           post time_entries_path, params: { time_entry: { task_id: task.id } }
-          expect(TaskTimeEntry.last.work_session).to be_nil
+          expect(TaskTimeEntry.last.work_session).to eq(work_session)
         end
       end
 
@@ -320,7 +320,7 @@ RSpec.describe "TimeEntries", type: :request do
       end
 
       context "when entry is already stopped" do
-        before { active_entry.update!(ended_at: 1.hour.ago) }
+        before { active_entry.update!(ended_at: active_entry.started_at + 1.hour) }
 
         it "does not update the entry" do
           original_ended_at = active_entry.ended_at
