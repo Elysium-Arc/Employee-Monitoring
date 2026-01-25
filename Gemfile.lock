@@ -393,8 +393,8 @@ GEM
       rexml (~> 3.2, >= 3.2.5)
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
-    shoulda-matchers (6.5.0)
-      activesupport (>= 5.2.0)
+    shoulda-matchers (7.0.1)
+      activesupport (>= 7.1)
     sidekiq (7.3.9)
       base64
       connection_pool (>= 2.3.0)
@@ -520,7 +520,7 @@ DEPENDENCIES
   rspec_junit_formatter (~> 0.6)
   rubocop-rails-omakase
   selenium-webdriver (~> 4.10)
-  shoulda-matchers (~> 6.0)
+  shoulda-matchers (~> 7.0)
   sidekiq (~> 7.2)
   sidekiq-cron (~> 1.12)
   simplecov
