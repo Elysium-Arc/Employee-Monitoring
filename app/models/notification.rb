@@ -26,8 +26,8 @@ class Notification < ApplicationRecord
   scope :recent, -> { order(created_at: :desc) }
   scope :for_recipient, ->(user) { where(recipient: user) }
   scope :today, -> { where(created_at: Time.current.beginning_of_day..) }
-  scope :alerts, -> { where(notification_type: [:long_idle, :missed_shift, :extended_break, :session_auto_ended]) }
-  scope :adjustment_related, -> { where(notification_type: [:adjustment_requested, :adjustment_approved, :adjustment_rejected]) }
+  scope :alerts, -> { where(notification_type: [ :long_idle, :missed_shift, :extended_break, :session_auto_ended ]) }
+  scope :adjustment_related, -> { where(notification_type: [ :adjustment_requested, :adjustment_approved, :adjustment_rejected ]) }
 
   # Ransack configuration
   def self.ransackable_attributes(auth_object = nil)

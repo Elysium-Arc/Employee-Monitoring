@@ -14,7 +14,7 @@ class CreateWorkSessions < ActiveRecord::Migration[8.1]
 
     add_index :work_sessions, :started_at
     add_index :work_sessions, :status
-    add_index :work_sessions, [:user_id, :status]
-    add_index :work_sessions, [:user_id, :started_at]
+    add_index :work_sessions, [ :user_id, :status ]
+    add_index :work_sessions, [ :user_id, :started_at ]
   end
 end

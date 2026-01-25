@@ -2,7 +2,7 @@
 
 class AgentTokensController < ApplicationController
   before_action :set_user
-  before_action :set_agent_token, only: [:destroy, :revoke]
+  before_action :set_agent_token, only: [ :destroy, :revoke ]
 
   def index
     authorize AgentToken.new(user: @user)

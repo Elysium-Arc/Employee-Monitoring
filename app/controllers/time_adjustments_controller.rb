@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class TimeAdjustmentsController < ApplicationController
-  before_action :set_time_adjustment, only: [:show, :edit, :update, :destroy, :approve, :reject]
-  before_action :require_manager_or_admin!, only: [:pending, :approve, :reject]
+  before_action :set_time_adjustment, only: [ :show, :edit, :update, :destroy, :approve, :reject ]
+  before_action :require_manager_or_admin!, only: [ :pending, :approve, :reject ]
 
   def index
     authorize TimeAdjustment

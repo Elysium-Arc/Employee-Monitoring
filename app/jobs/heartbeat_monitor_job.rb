@@ -6,13 +6,13 @@ class HeartbeatMonitorJob < ApplicationJob
   # Run every 5 minutes to check for users who missed heartbeats
   def perform
     Rails.logger.info "Starting heartbeat monitor..."
-    
+
     # Get all active sessions
     active_sessions = WorkSession.where(status: :active).includes(:user)
-    
+
     active_sessions.find_each do |session|
       last_heartbeat = session.activity_logs.heartbeat.order(created_at: :desc).first
-      
+
       if last_heartbeat.nil?
         # No heartbeat ever recorded, check session age
         if session.started_at < 5.minutes.ago

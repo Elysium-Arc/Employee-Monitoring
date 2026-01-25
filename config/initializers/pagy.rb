@@ -13,8 +13,8 @@ Pagy::DEFAULT[:limit] = 20
 Pagy::DEFAULT[:overflow] = :last_page
 
 # Enable count caching for better performance
-Pagy::DEFAULT[:count_args] = [:all]
+Pagy::DEFAULT[:count_args] = [ :all ]
 
 # Navigation size: [initial, before, after, final]
 # Shows: 1 ... 4 5 [6] 7 8 ... 20
-Pagy::DEFAULT[:size] = [1, 2, 2, 1]
+Pagy::DEFAULT[:size] = [ 1, 2, 2, 1 ]

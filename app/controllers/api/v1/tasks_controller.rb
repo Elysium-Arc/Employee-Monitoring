@@ -3,7 +3,7 @@
 module Api
   module V1
     class TasksController < BaseController
-      before_action :set_task, only: [:start, :stop]
+      before_action :set_task, only: [ :start, :stop ]
 
       def index
         tasks = current_user.tasks.active.includes(:project).order(priority: :desc, due_date: :asc)

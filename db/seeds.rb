@@ -35,8 +35,8 @@ end
 puts "Creating managers..."
 managers = departments.map.with_index do |department, index|
   manager = User.find_or_create_by!(email: "manager#{index + 1}@example.com") do |user|
-    user.first_name = ["John", "Sarah", "Michael", "Emily", "David"][index]
-    user.last_name = ["Smith", "Johnson", "Williams", "Brown", "Jones"][index]
+    user.first_name = [ "John", "Sarah", "Michael", "Emily", "David" ][index]
+    user.last_name = [ "Smith", "Johnson", "Williams", "Brown", "Jones" ][index]
     user.password = "password123"
     user.password_confirmation = "password123"
     user.role = :manager
@@ -53,13 +53,13 @@ end
 puts "Creating employees..."
 employees = []
 employee_names = [
-  ["Alice", "Anderson"], ["Bob", "Baker"], ["Carol", "Clark"],
-  ["Daniel", "Davis"], ["Eva", "Evans"], ["Frank", "Foster"],
-  ["Grace", "Garcia"], ["Henry", "Harris"], ["Irene", "Ingram"],
-  ["Jack", "Jackson"], ["Karen", "King"], ["Leo", "Lewis"],
-  ["Maria", "Martinez"], ["Nathan", "Nelson"], ["Olivia", "Owen"],
-  ["Peter", "Parker"], ["Quinn", "Quinn"], ["Rachel", "Roberts"],
-  ["Steve", "Scott"], ["Tina", "Taylor"]
+  [ "Alice", "Anderson" ], [ "Bob", "Baker" ], [ "Carol", "Clark" ],
+  [ "Daniel", "Davis" ], [ "Eva", "Evans" ], [ "Frank", "Foster" ],
+  [ "Grace", "Garcia" ], [ "Henry", "Harris" ], [ "Irene", "Ingram" ],
+  [ "Jack", "Jackson" ], [ "Karen", "King" ], [ "Leo", "Lewis" ],
+  [ "Maria", "Martinez" ], [ "Nathan", "Nelson" ], [ "Olivia", "Owen" ],
+  [ "Peter", "Parker" ], [ "Quinn", "Quinn" ], [ "Rachel", "Roberts" ],
+  [ "Steve", "Scott" ], [ "Tina", "Taylor" ]
 ]
 
 employee_names.each_with_index do |(first_name, last_name), index|
@@ -124,9 +124,9 @@ projects.each do |project|
     Task.find_or_create_by!(title: title, project: project) do |task|
       task.description = "#{title} for #{project.name}. This task involves various activities related to the project objectives."
       task.user = assigned_user
-      task.status = [:pending, :pending, :in_progress, :completed].sample
-      task.priority = [:low, :medium, :medium, :high, :urgent].sample
-      task.estimated_hours = [2, 4, 8, 16, 24, 40].sample
+      task.status = [ :pending, :pending, :in_progress, :completed ].sample
+      task.priority = [ :low, :medium, :medium, :high, :urgent ].sample
+      task.estimated_hours = [ 2, 4, 8, 16, 24, 40 ].sample
       task.due_date = rand(1..30).days.from_now
     end
   end
@@ -161,10 +161,10 @@ puts "Creating sample work sessions..."
         user: user,
         captured_at: started_at + (i * 15).minutes
       ) do |ss|
-        ss.activity_level = [:idle, :active, :active, :active].sample
+        ss.activity_level = [ :idle, :active, :active, :active ].sample
         ss.mouse_clicks = rand(0..100)
         ss.keystrokes = rand(0..500)
-        ss.current_window_title = ["VS Code", "Chrome", "Slack", "Terminal", "Figma"].sample
+        ss.current_window_title = [ "VS Code", "Chrome", "Slack", "Terminal", "Figma" ].sample
         ss.current_app_name = ss.current_window_title
       end
     end

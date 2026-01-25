@@ -25,7 +25,7 @@ class Task < ApplicationRecord
   scope :unassigned, -> { where(user_id: nil) }
   scope :assigned_to, ->(user_id) { where(user_id: user_id) }
   scope :for_project, ->(project_id) { where(project_id: project_id) }
-  scope :active, -> { where(status: [:pending, :in_progress]) }
+  scope :active, -> { where(status: [ :pending, :in_progress ]) }
 
   # Instance methods
   def total_time_spent
@@ -41,7 +41,7 @@ class Task < ApplicationRecord
 
     actual_hours = total_time_spent_hours
     percentage = ((actual_hours / estimated_hours) * 100).round
-    [percentage, 100].min
+    [ percentage, 100 ].min
   end
 
   def currently_tracking?
@@ -106,7 +106,7 @@ class Task < ApplicationRecord
 
   def block!(reason: nil)
     stop_tracking! if currently_tracking?
-    update!(status: :blocked, description: [description, "Blocked: #{reason}"].compact.join("\n\n"))
+    update!(status: :blocked, description: [ description, "Blocked: #{reason}" ].compact.join("\n\n"))
     true
   end
 

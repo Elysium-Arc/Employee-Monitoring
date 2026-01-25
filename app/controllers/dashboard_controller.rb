@@ -78,7 +78,7 @@ class DashboardController < ApplicationController
     # Add ongoing session time
     ongoing_seconds = WorkSession.where(user_id: user_ids)
                                  .today
-                                 .where(status: [:active, :paused])
+                                 .where(status: [ :active, :paused ])
                                  .sum("EXTRACT(EPOCH FROM (NOW() - started_at))::integer")
 
     ((completed_seconds + ongoing_seconds) / 3600.0).round(2)
@@ -86,7 +86,7 @@ class DashboardController < ApplicationController
 
   def load_admin_data
     @total_users = User.active.count
-    @working_now_count = WorkSession.where(status: [:active, :paused]).select(:user_id).distinct.count
+    @working_now_count = WorkSession.where(status: [ :active, :paused ]).select(:user_id).distinct.count
     @departments = Department.includes(:manager).with_today_stats.ordered
 
     # Company-wide stats - optimized with database aggregation
@@ -121,7 +121,7 @@ class DashboardController < ApplicationController
     ongoing_seconds = WorkSession.joins(:user)
                                  .where(users: { active: true })
                                  .today
-                                 .where(status: [:active, :paused])
+                                 .where(status: [ :active, :paused ])
                                  .sum("EXTRACT(EPOCH FROM (NOW() - started_at))::integer")
 
     ((completed_seconds + ongoing_seconds) / 3600.0).round(2)

@@ -15,7 +15,7 @@ class CreateScreenshots < ActiveRecord::Migration[8.1]
 
     add_index :screenshots, :captured_at
     add_index :screenshots, :activity_level
-    add_index :screenshots, [:user_id, :captured_at]
-    add_index :screenshots, [:work_session_id, :captured_at]
+    add_index :screenshots, [ :user_id, :captured_at ]
+    add_index :screenshots, [ :work_session_id, :captured_at ]
   end
 end

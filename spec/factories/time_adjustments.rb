@@ -27,20 +27,20 @@ FactoryBot.define do
       adjustment_type { :modify_session_start }
       reason { "Started working earlier than recorded." }
       requested_ended_at { nil }
-      association :adjustable, factory: [:work_session, :completed]
+      association :adjustable, factory: [ :work_session, :completed ]
     end
 
     trait :modify_session_end do
       adjustment_type { :modify_session_end }
       reason { "Worked later than recorded." }
       requested_started_at { nil }
-      association :adjustable, factory: [:work_session, :completed]
+      association :adjustable, factory: [ :work_session, :completed ]
     end
 
     trait :modify_break_duration do
       adjustment_type { :modify_break_duration }
       reason { "Break was shorter than recorded." }
-      association :adjustable, factory: [:work_break, :completed]
+      association :adjustable, factory: [ :work_break, :completed ]
     end
 
     trait :add_manual_entry do

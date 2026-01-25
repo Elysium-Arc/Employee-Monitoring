@@ -81,7 +81,7 @@ RSpec.describe TimeAdjustment, type: :model do
 
     describe ".pending_review" do
       it "returns only pending adjustments ordered by created_at" do
-        expect(TimeAdjustment.pending_review).to eq([pending_adjustment])
+        expect(TimeAdjustment.pending_review).to eq([ pending_adjustment ])
       end
     end
 

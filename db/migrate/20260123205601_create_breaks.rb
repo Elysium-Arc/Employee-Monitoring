@@ -8,7 +8,7 @@ class CreateBreaks < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :breaks, [:work_session_id, :started_at]
-    add_index :breaks, [:work_session_id, :ended_at], where: "ended_at IS NULL", name: "index_breaks_on_active"
+    add_index :breaks, [ :work_session_id, :started_at ]
+    add_index :breaks, [ :work_session_id, :ended_at ], where: "ended_at IS NULL", name: "index_breaks_on_active"
   end
 end

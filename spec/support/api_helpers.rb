@@ -20,7 +20,7 @@ module ApiHelpers
   def create_authenticated_user(user = nil)
     user ||= create(:user)
     token = user.generate_agent_token!(device_name: "RSpec Test")
-    [user, token]
+    [ user, token ]
   end
 
   # Helper to make JSON API requests with auth

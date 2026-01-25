@@ -11,6 +11,6 @@ class CreateAgentTokens < ActiveRecord::Migration[8.1]
     end
 
     add_index :agent_tokens, :token_digest, unique: true
-    add_index :agent_tokens, [:user_id, :revoked_at]
+    add_index :agent_tokens, [ :user_id, :revoked_at ]
   end
 end

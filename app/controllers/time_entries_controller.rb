@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class TimeEntriesController < ApplicationController
-  before_action :set_time_entry, only: [:update, :stop]
+  before_action :set_time_entry, only: [ :update, :stop ]
 
   def index
     @date = params[:date].present? ? Date.parse(params[:date]) : Date.current

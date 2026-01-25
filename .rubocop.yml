@@ -1,8 +1,26 @@
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
-# Overwrite or add rules to create your own house style
-#
-# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
-# Layout/SpaceInsideArrayLiteralBrackets:
-#   Enabled: false
+# Only lint core application code
+AllCops:
+  Exclude:
+    - 'spec/**/*'
+    - 'db/migrate/**/*'
+    - 'db/schema.rb'
+    - 'db/seeds.rb'
+    - 'bin/**/*'
+    - 'config/**/*'
+    - 'lib/tasks/**/*'
+    - 'node_modules/**/*'
+    - 'vendor/**/*'
+    - 'Gemfile'
+    - 'Rakefile'
+  Include:
+    - 'app/controllers/**/*.rb'
+    - 'app/models/**/*.rb'
+    - 'app/helpers/**/*.rb'
+    - 'app/services/**/*.rb'
+    - 'app/jobs/**/*.rb'
+    - 'app/channels/**/*.rb'
+    - 'app/policies/**/*.rb'
+    - 'app/mailers/**/*.rb'

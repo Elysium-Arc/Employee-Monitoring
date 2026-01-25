@@ -48,7 +48,7 @@ RSpec.describe "Api::V1::Screenshots", type: :request do
     context "without active work session" do
       it "returns error" do
         post "/api/v1/screenshots/batch",
-          params: { screenshots: [{ captured_at: Time.current.iso8601 }] },
+          params: { screenshots: [ { captured_at: Time.current.iso8601 } ] },
           headers: auth_headers(token),
           as: :json
 

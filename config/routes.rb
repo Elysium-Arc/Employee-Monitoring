@@ -14,7 +14,7 @@ Rails.application.routes.draw do
   get "dashboard/admin", to: "dashboard#admin", as: :admin_dashboard
 
   # Work Sessions
-  resources :work_sessions, only: [:index, :show] do
+  resources :work_sessions, only: [ :index, :show ] do
     member do
       post :start
       post :pause
@@ -27,10 +27,10 @@ Rails.application.routes.draw do
   end
 
   # Screenshots
-  resources :screenshots, only: [:index, :show, :create, :destroy]
+  resources :screenshots, only: [ :index, :show, :create, :destroy ]
 
   # Time Entries (flexible time tracking)
-  resources :time_entries, only: [:index, :create, :update] do
+  resources :time_entries, only: [ :index, :create, :update ] do
     member do
       post :stop
     end
@@ -48,20 +48,20 @@ Rails.application.routes.draw do
 
   # Projects (nested tasks for project context)
   resources :projects do
-    resources :tasks, only: [:index, :new, :create]
+    resources :tasks, only: [ :index, :new, :create ]
   end
 
   # Departments (admin only)
   resources :departments
 
   # Users / Team Management
-  resources :users, only: [:index, :show, :edit, :update] do
+  resources :users, only: [ :index, :show, :edit, :update ] do
     member do
       get :activity
       get :screenshots
       post :toggle_active
     end
-    resources :agent_tokens, only: [:index, :create, :destroy] do
+    resources :agent_tokens, only: [ :index, :create, :destroy ] do
       member do
         post :revoke
       end
@@ -69,7 +69,7 @@ Rails.application.routes.draw do
   end
 
   # Reports
-  resources :reports, only: [:index] do
+  resources :reports, only: [ :index ] do
     collection do
       get :daily
       get :weekly
@@ -81,7 +81,7 @@ Rails.application.routes.draw do
   end
 
   # Notifications
-  resources :notifications, only: [:index, :show] do
+  resources :notifications, only: [ :index, :show ] do
     collection do
       post :mark_all_as_read
       get :dropdown
@@ -103,10 +103,10 @@ Rails.application.routes.draw do
   end
 
   # Notification Settings
-  resource :notification_settings, only: [:show, :update]
+  resource :notification_settings, only: [ :show, :update ]
 
   # Settings
-  resource :settings, only: [:show, :update] do
+  resource :settings, only: [ :show, :update ] do
     get :profile
     patch :update_profile
     get :tokens
@@ -139,21 +139,21 @@ Rails.application.routes.draw do
       end
 
       # Screenshots
-      resources :screenshots, only: [:create] do
+      resources :screenshots, only: [ :create ] do
         collection do
           post :batch
         end
       end
 
       # Activities
-      resources :activities, only: [:create] do
+      resources :activities, only: [ :create ] do
         collection do
           post :heartbeat
         end
       end
 
       # Tasks
-      resources :tasks, only: [:index] do
+      resources :tasks, only: [ :index ] do
         member do
           post :start
           post :stop

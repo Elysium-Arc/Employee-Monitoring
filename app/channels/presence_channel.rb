@@ -5,7 +5,7 @@ class PresenceChannel < ApplicationCable::Channel
     @user = current_user
     stream_from "presence_#{@user.id}"
     stream_from "presence_global"
-    
+
     # Notify others that user is online
     broadcast_status(:online)
   end
@@ -27,15 +27,15 @@ class PresenceChannel < ApplicationCable::Channel
     return unless session
 
     idle_seconds = data["idle_seconds"].to_i
-    
+
     # Determine status based on idle time
     status = if idle_seconds > 300 # 5 minutes
                :away
-             elsif idle_seconds > 120 # 2 minutes
+    elsif idle_seconds > 120 # 2 minutes
                :idle
-             else
+    else
                :online
-             end
+    end
 
     broadcast_status(status, {
       idle_seconds: idle_seconds,

@@ -61,7 +61,7 @@ class User < ApplicationRecord
 
   # Returns the ongoing session (active or paused) - for API operations
   def ongoing_session
-    work_sessions.where(status: [:active, :paused]).order(started_at: :desc).first
+    work_sessions.where(status: [ :active, :paused ]).order(started_at: :desc).first
   end
 
   def working?
@@ -117,7 +117,7 @@ class User < ApplicationRecord
   end
 
   def active_tasks
-    tasks.where(status: [:pending, :in_progress])
+    tasks.where(status: [ :pending, :in_progress ])
   end
 
   def tracking_task

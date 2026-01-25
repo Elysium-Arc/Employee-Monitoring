@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ScreenshotsController < ApplicationController
-  before_action :set_screenshot, only: [:show, :destroy]
+  before_action :set_screenshot, only: [ :show, :destroy ]
 
   def index
     @screenshots = policy_scope(Screenshot).includes(:user, :work_session, image_attachment: :blob).recent

@@ -30,7 +30,7 @@ class NotificationChannel < ApplicationCable::Channel
 
   # Request recent notifications (for initial load or refresh)
   def fetch_recent(data)
-    limit = [data["limit"].to_i, 50].min
+    limit = [ data["limit"].to_i, 50 ].min
     limit = 10 if limit <= 0
 
     notifications = current_user.notifications

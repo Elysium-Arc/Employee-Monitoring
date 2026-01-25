@@ -24,8 +24,8 @@ class CreateTimeAdjustments < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    add_index :time_adjustments, [:user_id, :status]
-    add_index :time_adjustments, [:adjustable_type, :adjustable_id]
+    add_index :time_adjustments, [ :user_id, :status ]
+    add_index :time_adjustments, [ :adjustable_type, :adjustable_id ]
     add_index :time_adjustments, :status
     add_index :time_adjustments, :reviewed_at
   end

@@ -80,12 +80,12 @@ class Rack::Attack
     [
       429,
       headers,
-      [{ success: false, error: "Rate limit exceeded. Retry later." }.to_json]
+      [ { success: false, error: "Rate limit exceeded. Retry later." }.to_json ]
     ]
   end
 
   self.blocklisted_responder = lambda do |_req|
-    [403, { "Content-Type" => "application/json" }, [{ success: false, error: "Forbidden" }.to_json]]
+    [ 403, { "Content-Type" => "application/json" }, [ { success: false, error: "Forbidden" }.to_json ] ]
   end
 end
 

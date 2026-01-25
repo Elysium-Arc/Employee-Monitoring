@@ -29,9 +29,9 @@ class ActivityLog < ApplicationRecord
   scope :recent, -> { order(created_at: :desc) }
   scope :for_user, ->(user_id) { where(user_id: user_id) }
   scope :for_session, ->(session_id) { where(work_session_id: session_id) }
-  scope :session_events, -> { where(activity_type: [:session_start, :session_end]) }
-  scope :break_events, -> { where(activity_type: [:break_start, :break_end]) }
-  scope :task_events, -> { where(activity_type: [:task_start, :task_stop]) }
+  scope :session_events, -> { where(activity_type: [ :session_start, :session_end ]) }
+  scope :break_events, -> { where(activity_type: [ :break_start, :break_end ]) }
+  scope :task_events, -> { where(activity_type: [ :task_start, :task_stop ]) }
   scope :app_events, -> { where(activity_type: :app_switch) }
 
   # Class methods

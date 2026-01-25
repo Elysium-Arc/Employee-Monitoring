@@ -13,7 +13,7 @@ class CreateTaskTimeEntries < ActiveRecord::Migration[8.1]
     end
 
     add_index :task_time_entries, :started_at
-    add_index :task_time_entries, [:user_id, :started_at]
-    add_index :task_time_entries, [:task_id, :started_at]
+    add_index :task_time_entries, [ :user_id, :started_at ]
+    add_index :task_time_entries, [ :task_id, :started_at ]
   end
 end

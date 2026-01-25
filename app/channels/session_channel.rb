@@ -4,7 +4,7 @@ class SessionChannel < ApplicationCable::Channel
   def subscribed
     stream_from "session_#{current_user.id}"
     stream_from "sessions_global"
-    
+
     # If user has department, stream department updates
     if current_user.department_id
       stream_from "sessions_department_#{current_user.department_id}"

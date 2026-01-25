@@ -36,14 +36,14 @@ module ChartsHelper
   def weekly_chart_data(daily_stats)
     {
       labels: daily_stats.keys.map { |d| I18n.l(d, format: :short) rescue d.strftime("%a") },
-      datasets: [{
+      datasets: [ {
         label: I18n.t("views.reports.hours_worked"),
         data: daily_stats.values.map { |s| s[:hours] },
         backgroundColor: CHART_COLORS[:primary],
         borderColor: CHART_COLORS[:primary_border],
         borderWidth: 1,
         borderRadius: 4
-      }]
+      } ]
     }
   end
 
@@ -52,14 +52,14 @@ module ChartsHelper
     top_users = user_reports.first(limit)
     {
       labels: top_users.map { |r| r[:user].full_name },
-      datasets: [{
+      datasets: [ {
         label: I18n.t("views.reports.total_hours"),
         data: top_users.map { |r| r[:total_hours].round(1) },
         backgroundColor: CHART_COLORS[:primary],
         borderColor: CHART_COLORS[:primary_border],
         borderWidth: 1,
         borderRadius: 4
-      }]
+      } ]
     }
   end
 
@@ -67,13 +67,13 @@ module ChartsHelper
   def department_chart_data(departments)
     {
       labels: departments.map(&:name),
-      datasets: [{
+      datasets: [ {
         label: I18n.t("views.reports.total_hours"),
         data: departments.map { |d| d.today_total_hours.round(1) },
         backgroundColor: MULTI_COLORS.first(departments.size),
         borderWidth: 2,
         borderColor: "#fff"
-      }]
+      } ]
     }
   end
 
@@ -94,12 +94,12 @@ module ChartsHelper
 
     {
       labels: labels,
-      datasets: [{
+      datasets: [ {
         data: data,
         backgroundColor: colors,
         borderWidth: 2,
         borderColor: "#fff"
-      }]
+      } ]
     }
   end
 
@@ -107,7 +107,7 @@ module ChartsHelper
   def sessions_trend_chart_data(daily_stats)
     {
       labels: daily_stats.keys.map { |d| I18n.l(d, format: :short) rescue d.strftime("%a") },
-      datasets: [{
+      datasets: [ {
         label: I18n.t("views.reports.total_sessions"),
         data: daily_stats.values.map { |s| s[:sessions] },
         backgroundColor: CHART_COLORS[:success],
@@ -115,7 +115,7 @@ module ChartsHelper
         borderWidth: 2,
         fill: false,
         tension: 0.3
-      }]
+      } ]
     }
   end
 
@@ -159,12 +159,12 @@ module ChartsHelper
 
     {
       labels: labels,
-      datasets: [{
+      datasets: [ {
         data: data,
         backgroundColor: colors,
         borderWidth: 2,
         borderColor: "#fff"
-      }]
+      } ]
     }
   end
 
@@ -197,13 +197,13 @@ module ChartsHelper
   def department_employees_chart_data(departments)
     {
       labels: departments.map(&:name),
-      datasets: [{
+      datasets: [ {
         label: I18n.t("views.departments.employee_count"),
         data: departments.map(&:employee_count),
         backgroundColor: MULTI_COLORS.first(departments.size),
         borderWidth: 1,
         borderRadius: 4
-      }]
+      } ]
     }
   end
 end

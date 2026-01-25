@@ -13,7 +13,7 @@ class BreakAlertJob < ApplicationJob
     checked_count = 0
 
     # Find all active breaks
-    WorkBreak.active.includes(work_session: { user: [:department, :notification_preference] }).find_each do |work_break|
+    WorkBreak.active.includes(work_session: { user: [ :department, :notification_preference ] }).find_each do |work_break|
       checked_count += 1
 
       session = work_break.work_session

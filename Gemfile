@@ -93,6 +93,9 @@ group :development, :test do
   # System/Integration testing with browser automation
   gem "capybara", "~> 3.40"
   gem "selenium-webdriver", "~> 4.10"
+
+  # CI test result formatting
+  gem "rspec_junit_formatter", "~> 0.6"
 end
 
 group :development do

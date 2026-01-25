@@ -27,7 +27,7 @@ class Screenshot < ApplicationRecord
   scope :for_user, ->(user_id) { where(user_id: user_id) }
   scope :for_session, ->(session_id) { where(work_session_id: session_id) }
   scope :with_activity, -> { where(activity_level: :active) }
-  scope :idle_screenshots, -> { where(activity_level: [:idle, :away]) }
+  scope :idle_screenshots, -> { where(activity_level: [ :idle, :away ]) }
   scope :older_than, ->(days) { where("captured_at < ?", days.days.ago) }
 
   # Instance methods
@@ -43,13 +43,13 @@ class Screenshot < ApplicationRecord
   def thumbnail
     return unless image.attached?
 
-    image.variant(resize_to_limit: [200, 200])
+    image.variant(resize_to_limit: [ 200, 200 ])
   end
 
   def medium_size
     return unless image.attached?
 
-    image.variant(resize_to_limit: [800, 600])
+    image.variant(resize_to_limit: [ 800, 600 ])
   end
 
   def image_url

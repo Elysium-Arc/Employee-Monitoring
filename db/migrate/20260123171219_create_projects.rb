@@ -12,6 +12,6 @@ class CreateProjects < ActiveRecord::Migration[8.1]
 
     add_index :projects, :status
     add_index :projects, :deadline
-    add_index :projects, [:department_id, :status]
+    add_index :projects, [ :department_id, :status ]
   end
 end

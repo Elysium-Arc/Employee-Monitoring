@@ -21,7 +21,7 @@ module I18nHelper
   # Returns available locales for selection
   def available_locales_for_select
     I18n.available_locales.map do |locale|
-      [I18n.t("locales.#{locale}"), locale]
+      [ I18n.t("locales.#{locale}"), locale ]
     end
   end
 

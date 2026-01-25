@@ -12,7 +12,7 @@ class IdleAlertJob < ApplicationJob
     notified_count = 0
     checked_count = 0
 
-    WorkSession.active.includes(user: [:department, :notification_preference]).find_each do |session|
+    WorkSession.active.includes(user: [ :department, :notification_preference ]).find_each do |session|
       checked_count += 1
       user = session.user
       department = user.department

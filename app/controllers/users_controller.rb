@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class UsersController < ApplicationController
-  before_action :set_user, only: [:show, :edit, :update, :activity, :screenshots, :toggle_active]
-  before_action :require_manager_or_admin!, except: [:show]
+  before_action :set_user, only: [ :show, :edit, :update, :activity, :screenshots, :toggle_active ]
+  before_action :require_manager_or_admin!, except: [ :show ]
 
   def index
     @users = policy_scope(User).includes(:department).order(:first_name)
@@ -86,8 +86,8 @@ class UsersController < ApplicationController
   end
 
   def user_params
-    permitted = [:first_name, :last_name, :department_id, :avatar]
-    permitted += [:role, :active] if current_user.admin?
+    permitted = [ :first_name, :last_name, :department_id, :avatar ]
+    permitted += [ :role, :active ] if current_user.admin?
     params.require(:user).permit(permitted)
   end
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class TasksController < ApplicationController
-  before_action :set_task, only: [:show, :edit, :update, :destroy, :start_tracking, :stop_tracking, :complete, :assign]
+  before_action :set_task, only: [ :show, :edit, :update, :destroy, :start_tracking, :stop_tracking, :complete, :assign ]
 
   def index
     @tasks = policy_scope(Task).includes(:user, :project).order(priority: :desc, due_date: :asc)
