@@ -29,7 +29,7 @@ gem "pundit", "~> 2.3"
 
 # Background jobs
 gem "connection_pool", "~> 2.4"
-gem "sidekiq", "~> 7.2"
+gem "sidekiq", "~> 8.0"
 gem "sidekiq-cron", "~> 1.12"
 gem "redis", "~> 5.0"
 
