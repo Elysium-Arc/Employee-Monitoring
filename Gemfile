@@ -28,7 +28,7 @@ gem "devise", "~> 4.9"
 gem "pundit", "~> 2.3"
 
 # Background jobs
-gem "connection_pool", github: "mperham/connection_pool", branch: "main"
+gem "connection_pool", "~> 2.4"
 gem "sidekiq", "~> 7.2"
 gem "sidekiq-cron", "~> 1.12"
 gem "redis", "~> 5.0"
@@ -101,4 +101,16 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # Performance profiling - shows speed badge on pages
+  gem "rack-mini-profiler"
+
+  # Memory profiling (optional, for rack-mini-profiler)
+  gem "memory_profiler"
+
+  # Stack traces for memory profiler
+  gem "stackprof"
 end
+
+# Structured logging - single line per request
+gem "lograge"

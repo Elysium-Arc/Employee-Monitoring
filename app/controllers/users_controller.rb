@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class UsersController < ApplicationController
+  include DateParsing
+
   before_action :set_user, only: [ :show, :edit, :update, :activity, :screenshots, :toggle_active ]
   before_action :require_manager_or_admin!, except: [ :show ]
 
@@ -50,8 +52,7 @@ class UsersController < ApplicationController
     @work_sessions = @user.work_sessions.recent
 
     if params[:start_date].present? && params[:end_date].present?
-      start_date = Date.parse(params[:start_date])
-      end_date = Date.parse(params[:end_date])
+      start_date, end_date = safe_parse_date_range(params[:start_date], params[:end_date])
       @work_sessions = @work_sessions.between_dates(start_date, end_date)
     end
 
@@ -64,7 +65,7 @@ class UsersController < ApplicationController
     @screenshots = @user.screenshots.includes(:work_session, image_attachment: :blob).recent
 
     if params[:date].present?
-      date = Date.parse(params[:date])
+      date = safe_parse_date(params[:date])
       @screenshots = @screenshots.where(captured_at: date.all_day)
     end
 

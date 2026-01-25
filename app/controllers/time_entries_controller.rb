@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 class TimeEntriesController < ApplicationController
+  include DateParsing
+
   before_action :set_time_entry, only: [ :update, :stop ]
 
   def index
-    @date = params[:date].present? ? Date.parse(params[:date]) : Date.current
+    @date = safe_parse_date(params[:date])
     @view_type = params[:view] || "day"
 
     @time_entries = policy_scope(TaskTimeEntry, policy_scope_class: TimeEntryPolicy::Scope).includes(:task, :user)

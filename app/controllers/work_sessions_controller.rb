@@ -150,6 +150,14 @@ class WorkSessionsController < ApplicationController
 
   def set_work_session
     @work_session = WorkSession.find_by(id: params[:id])
+
+    return if @work_session.present?
+
+    respond_to do |format|
+      format.turbo_stream { head :not_found }
+      format.json { render json: { error: "Work session not found" }, status: :not_found }
+      format.html { redirect_to work_sessions_path, alert: "Work session not found." }
+    end
   end
 
   def session_json(session)

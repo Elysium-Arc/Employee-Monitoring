@@ -1,47 +1,47 @@
 # frozen_string_literal: true
 
 class ReportsController < ApplicationController
+  include DateParsing
+
   before_action :require_manager_or_admin!
 
   def index
-    @start_date = params[:start_date].present? ? Date.parse(params[:start_date]) : Date.current.beginning_of_week
-    @end_date = params[:end_date].present? ? Date.parse(params[:end_date]) : Date.current
+    @start_date = safe_parse_date(params[:start_date], Date.current.beginning_of_week)
+    @end_date = safe_parse_date(params[:end_date], Date.current)
 
     @users = policy_scope(User).active.includes(:department)
     @user_reports = generate_user_reports(@users, @start_date, @end_date)
   end
 
   def daily
-    @date = params[:date].present? ? Date.parse(params[:date]) : Date.current
+    @date = safe_parse_date(params[:date], Date.current)
+    date_range = @date.all_day
+
     @sessions = policy_scope(WorkSession).includes(:user)
-                                         .where(started_at: @date.all_day)
+                                         .where(started_at: date_range)
                                          .order(started_at: :desc)
-    @total_hours = (@sessions.sum(&:duration) / 3600.0).round(1)
-    @active_employees = @sessions.map(&:user_id).uniq.count
-    @screenshots = Screenshot.where(captured_at: @date.all_day)
-    @screenshot_count = @screenshots.count
+
+    # Use database aggregation instead of loading all records
+    @total_hours = calculate_total_hours_for_range(date_range)
+    @active_employees = @sessions.select(:user_id).distinct.count
+    @screenshot_count = Screenshot.where(captured_at: date_range).count
   end
 
   def weekly
-    @week_start = params[:week].present? ? Date.parse(params[:week]) : Date.current.beginning_of_week
+    @week_start = safe_parse_date(params[:week], Date.current.beginning_of_week)
     @week_end = @week_start.end_of_week
+    date_range = @week_start.beginning_of_day..@week_end.end_of_day
 
     @sessions = policy_scope(WorkSession).includes(:user)
-                                         .where(started_at: @week_start.beginning_of_day..@week_end.end_of_day)
+                                         .where(started_at: date_range)
                                          .order(started_at: :desc)
-    @total_hours = (@sessions.sum(&:duration) / 3600.0).round(1)
-    @active_employees = @sessions.map(&:user_id).uniq.count
 
-    # Daily breakdown for the week
-    @daily_stats = {}
-    (@week_start..@week_end).each do |date|
-      day_sessions = @sessions.select { |s| s.started_at.to_date == date }
-      @daily_stats[date] = {
-        sessions: day_sessions.count,
-        hours: (day_sessions.sum(&:duration) / 3600.0).round(1),
-        employees: day_sessions.map(&:user_id).uniq.count
-      }
-    end
+    # Use database aggregation instead of loading all records
+    @total_hours = calculate_total_hours_for_range(date_range)
+    @active_employees = @sessions.select(:user_id).distinct.count
+
+    # Daily breakdown using database aggregation
+    @daily_stats = calculate_daily_stats(@week_start, @week_end)
   end
 
   def employee
@@ -53,8 +53,8 @@ class ReportsController < ApplicationController
   end
 
   def export
-    @start_date = params[:start_date].present? ? Date.parse(params[:start_date]) : Date.current.beginning_of_week
-    @end_date = params[:end_date].present? ? Date.parse(params[:end_date]) : Date.current
+    @start_date = safe_parse_date(params[:start_date], Date.current.beginning_of_week)
+    @end_date = safe_parse_date(params[:end_date], Date.current)
 
     @users = policy_scope(User).active.includes(:department)
     @user_reports = generate_user_reports(@users, @start_date, @end_date)
@@ -68,7 +68,7 @@ class ReportsController < ApplicationController
   end
 
   def timeline
-    @date = params[:date].present? ? Date.parse(params[:date]) : Date.current
+    @date = safe_parse_date(params[:date], Date.current)
     @view_type = params[:view] || "day"
 
     @time_entries = policy_scope(TaskTimeEntry, policy_scope_class: TimeEntryPolicy::Scope).includes(:task, :user)
@@ -142,5 +142,50 @@ class ReportsController < ApplicationController
 
     WorkSession.where(user_id: user_ids, started_at: date_range)
                .sum(:total_active_seconds) / 3600.0
+  end
+
+  # Calculate total hours using database aggregation
+  def calculate_total_hours_for_range(date_range)
+    sessions = policy_scope(WorkSession).where(started_at: date_range)
+
+    # Sum completed session time from total_active_seconds
+    completed_seconds = sessions.where.not(status: :active).sum(:total_active_seconds)
+
+    # For active sessions, calculate elapsed time
+    active_sessions = sessions.where(status: :active)
+    active_seconds = active_sessions.sum do |s|
+      (Time.current - s.started_at).to_i
+    end
+
+    ((completed_seconds + active_seconds) / 3600.0).round(1)
+  end
+
+  # Calculate daily stats using database aggregation
+  def calculate_daily_stats(week_start, week_end)
+    date_range = week_start.beginning_of_day..week_end.end_of_day
+
+    # Get aggregated stats grouped by date
+    daily_data = policy_scope(WorkSession)
+      .where(started_at: date_range)
+      .group("DATE(started_at)")
+      .select(
+        "DATE(started_at) as session_date",
+        "COUNT(*) as session_count",
+        "SUM(total_active_seconds) as total_seconds",
+        "COUNT(DISTINCT user_id) as unique_users"
+      )
+      .index_by { |r| r.session_date.to_date }
+
+    # Build stats hash for each day
+    stats = {}
+    (week_start..week_end).each do |date|
+      data = daily_data[date]
+      stats[date] = {
+        sessions: data&.session_count || 0,
+        hours: ((data&.total_seconds || 0) / 3600.0).round(1),
+        employees: data&.unique_users || 0
+      }
+    end
+    stats
   end
 end
