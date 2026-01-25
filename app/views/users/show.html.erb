@@ -1,0 +1,125 @@
+<% content_for :title, @user.full_name %>
+
+<div class="space-y-6">
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-2">
+          <li><%= link_to "Team", users_path, class: "text-sm font-medium text-gray-500 hover:text-gray-700" %></li>
+          <li class="flex items-center">
+            <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+            </svg>
+            <span class="ml-2 text-sm font-medium text-gray-900"><%= @user.full_name %></span>
+          </li>
+        </ol>
+      </nav>
+      <h1 class="mt-2 text-2xl font-bold text-gray-900"><%= @user.full_name %></h1>
+    </div>
+    <div class="mt-4 sm:mt-0 flex gap-3">
+      <% if policy(@user).update? %>
+        <%= link_to edit_user_path(@user), class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>Edit<% end %>
+      <% end %>
+      <% if policy(@user).toggle_active? %>
+        <%= button_to toggle_active_user_path(@user), method: :post, class: "inline-flex items-center rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm #{@user.active? ? 'bg-red-600 hover:bg-red-500' : 'bg-green-600 hover:bg-green-500'}" do %>
+          <%= @user.active? ? "Deactivate" : "Activate" %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- User Info Card -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-5 sm:p-6">
+      <div class="flex items-center">
+        <% if @user.avatar.attached? %>
+          <%= image_tag @user.avatar, class: "h-20 w-20 rounded-full object-cover" %>
+        <% else %>
+          <div class="h-20 w-20 rounded-full bg-indigo-600 flex items-center justify-center">
+            <span class="text-2xl font-medium text-white"><%= @user.first_name[0] %><%= @user.last_name[0] %></span>
+          </div>
+        <% end %>
+        <div class="ml-6">
+          <h2 class="text-xl font-bold text-gray-900"><%= @user.full_name %></h2>
+          <p class="text-sm text-gray-500"><%= @user.email %></p>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 capitalize"><%= @user.role %></span>
+            <% if @user.department %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800"><%= @user.department.name %></span>
+            <% end %>
+            <% if !@user.active? %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Inactive</span>
+            <% elsif @user.working? %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Working</span>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-4">
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500">Today's Hours</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= @user.today_worked_hours %></dd>
+      </div>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500">This Week</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= @user.this_week_worked_hours %></dd>
+      </div>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500">Active Tasks</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= @user.active_tasks.count %></dd>
+      </div>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500">Total Sessions</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= @user.work_sessions.count %></dd>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Work Sessions -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200 flex items-center justify-between">
+      <h3 class="text-lg font-semibold text-gray-900">Recent Work Sessions</h3>
+      <%= link_to "View Activity", activity_user_path(@user), class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+    </div>
+    <% if @recent_sessions.any? %>
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+            <th class="relative px-6 py-3"><span class="sr-only">View</span></th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @recent_sessions.each do |session| %>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= session.started_at.strftime("%b %d, %Y") %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= session.formatted_duration %></td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% status_classes = { "active" => "bg-green-100 text-green-800", "paused" => "bg-yellow-100 text-yellow-800", "completed" => "bg-gray-100 text-gray-800" } %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= status_classes[session.status] %>"><%= session.status.humanize %></span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <%= link_to "View", work_session_path(session), class: "text-indigo-600 hover:text-indigo-900" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="text-center py-8"><p class="text-sm text-gray-500">No work sessions yet.</p></div>
+    <% end %>
+  </div>
+</div>

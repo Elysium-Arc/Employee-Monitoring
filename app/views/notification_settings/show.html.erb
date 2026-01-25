@@ -1,0 +1,199 @@
+<div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mb-6">
+    <%= link_to notifications_path, class: "text-sm text-gray-600 hover:text-gray-900 inline-flex items-center" do %>
+      <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Back to Notifications
+    <% end %>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-6 py-5 border-b border-gray-200">
+      <h1 class="text-xl font-semibold text-gray-900">Notification Settings</h1>
+      <p class="mt-1 text-sm text-gray-500">
+        Manage how and when you receive notifications
+      </p>
+    </div>
+
+    <%= form_with model: @notification_preference, url: notification_settings_path, method: :patch, data: { controller: "notification-settings" } do |f| %>
+      <div class="px-6 py-5 space-y-8">
+        <!-- Alert Thresholds -->
+        <div>
+          <h3 class="text-sm font-semibold text-gray-900 mb-4">Alert Thresholds</h3>
+          <p class="text-sm text-gray-500 mb-4">Set when you want to be alerted about employee activity</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <%= f.label :idle_threshold_minutes, "Idle Alert Threshold", class: "block text-sm font-medium text-gray-700" %>
+              <div class="mt-1 flex items-center gap-2">
+                <%= f.number_field :idle_threshold_minutes,
+                    min: 5, max: 480, step: 5,
+                    class: "block w-24 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                <span class="text-sm text-gray-500">minutes</span>
+              </div>
+              <p class="mt-1 text-xs text-gray-500">Alert when employees are idle for this long</p>
+            </div>
+
+            <div>
+              <%= f.label :break_threshold_minutes, "Break Alert Threshold", class: "block text-sm font-medium text-gray-700" %>
+              <div class="mt-1 flex items-center gap-2">
+                <%= f.number_field :break_threshold_minutes,
+                    min: 5, max: 480, step: 5,
+                    class: "block w-24 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                <span class="text-sm text-gray-500">minutes</span>
+              </div>
+              <p class="mt-1 text-xs text-gray-500">Alert when breaks exceed this duration</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- In-App Notifications -->
+        <div class="border-t border-gray-200 pt-6">
+          <h3 class="text-sm font-semibold text-gray-900 mb-4">In-App Notifications</h3>
+          <p class="text-sm text-gray-500 mb-4">Choose which notifications appear in your notification center</p>
+
+          <div class="space-y-4">
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Long idle periods</span>
+                <p class="text-xs text-gray-500">When employees are idle for extended periods</p>
+              </div>
+              <%= f.check_box :in_app_long_idle, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Missed shifts</span>
+                <p class="text-xs text-gray-500">When employees don't start their shift on time</p>
+              </div>
+              <%= f.check_box :in_app_missed_shift, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Extended breaks</span>
+                <p class="text-xs text-gray-500">When breaks exceed the threshold duration</p>
+              </div>
+              <%= f.check_box :in_app_extended_break, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Session auto-ended</span>
+                <p class="text-xs text-gray-500">When sessions are automatically ended due to inactivity</p>
+              </div>
+              <%= f.check_box :in_app_session_auto_ended, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Time adjustment requests</span>
+                <p class="text-xs text-gray-500">When employees request time adjustments</p>
+              </div>
+              <%= f.check_box :in_app_adjustment_requested, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Adjustment decisions</span>
+                <p class="text-xs text-gray-500">When your time adjustment requests are approved or rejected</p>
+              </div>
+              <%= f.check_box :in_app_adjustment_resolved, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+          </div>
+        </div>
+
+        <!-- Email Notifications -->
+        <div class="border-t border-gray-200 pt-6">
+          <h3 class="text-sm font-semibold text-gray-900 mb-4">Email Notifications</h3>
+          <p class="text-sm text-gray-500 mb-4">Choose which notifications are sent to your email</p>
+
+          <div class="bg-yellow-50 border border-yellow-100 rounded-md p-4 mb-4">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <div class="ml-3">
+                <p class="text-sm text-yellow-700">
+                  Email notifications are currently disabled system-wide. These settings will take effect when email is configured.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4 opacity-75">
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Long idle periods</span>
+              </div>
+              <%= f.check_box :email_long_idle, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Missed shifts</span>
+              </div>
+              <%= f.check_box :email_missed_shift, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Extended breaks</span>
+              </div>
+              <%= f.check_box :email_extended_break, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Session auto-ended</span>
+              </div>
+              <%= f.check_box :email_session_auto_ended, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Time adjustment requests</span>
+              </div>
+              <%= f.check_box :email_adjustment_requested, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+
+            <label class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-medium text-gray-700">Adjustment decisions</span>
+              </div>
+              <%= f.check_box :email_adjustment_resolved, class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+            </label>
+          </div>
+        </div>
+
+        <!-- Quiet Hours -->
+        <div class="border-t border-gray-200 pt-6">
+          <h3 class="text-sm font-semibold text-gray-900 mb-4">Quiet Hours</h3>
+          <p class="text-sm text-gray-500 mb-4">Pause notifications during specific hours</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <%= f.label :quiet_hours_start, "Start Time", class: "block text-sm font-medium text-gray-700" %>
+              <%= f.time_field :quiet_hours_start,
+                  class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+            </div>
+
+            <div>
+              <%= f.label :quiet_hours_end, "End Time", class: "block text-sm font-medium text-gray-700" %>
+              <%= f.time_field :quiet_hours_end,
+                  class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+            </div>
+          </div>
+          <p class="mt-2 text-xs text-gray-500">Leave both empty to receive notifications at all times</p>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+        <%= f.submit "Save Settings", class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+      </div>
+    <% end %>
+  </div>
+</div>

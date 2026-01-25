@@ -1,0 +1,175 @@
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="sm:flex sm:items-center sm:justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Pending Time Adjustments</h1>
+      <p class="mt-1 text-sm text-gray-500">
+        Review and approve or reject time adjustment requests from your team
+      </p>
+    </div>
+    <div class="mt-4 sm:mt-0">
+      <%= link_to time_adjustments_path, class: "text-sm text-gray-600 hover:text-gray-900" do %>
+        <svg class="inline-block h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+        </svg>
+        Back to All
+      <% end %>
+    </div>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden" data-controller="approval">
+    <% if @time_adjustments.empty? %>
+      <div class="px-4 py-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-green-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="mt-4 text-sm font-medium text-gray-900">All caught up!</h3>
+        <p class="mt-1 text-sm text-gray-500">No pending time adjustments to review.</p>
+      </div>
+    <% else %>
+      <ul role="list" class="divide-y divide-gray-100">
+        <% @time_adjustments.each do |adjustment| %>
+          <li id="adjustment_<%= adjustment.id %>" class="px-6 py-5">
+            <div class="flex items-start justify-between">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-3">
+                  <% if adjustment.user.avatar.attached? %>
+                    <%= image_tag adjustment.user.avatar, class: "h-10 w-10 rounded-full object-cover" %>
+                  <% else %>
+                    <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center">
+                      <span class="text-sm font-medium text-white"><%= adjustment.user.first_name[0] %><%= adjustment.user.last_name[0] %></span>
+                    </div>
+                  <% end %>
+                  <div>
+                    <p class="text-sm font-semibold text-gray-900"><%= adjustment.user.full_name %></p>
+                    <p class="text-xs text-gray-500"><%= adjustment.user.department&.name || "No Department" %></p>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-800">
+                    <%= adjustment.human_adjustment_type %>
+                  </span>
+                  <span class="ml-2 text-sm text-gray-500">
+                    <%= adjustment.requested_date&.strftime("%b %d, %Y") || adjustment.requested_started_at&.strftime("%b %d, %Y at %I:%M %p") %>
+                  </span>
+                </div>
+
+                <p class="mt-2 text-sm text-gray-700"><%= adjustment.reason %></p>
+
+                <% if adjustment.requested_started_at.present? || adjustment.requested_ended_at.present? %>
+                  <div class="mt-2 text-xs text-gray-500">
+                    <% if adjustment.requested_started_at.present? %>
+                      <span>Requested start: <%= adjustment.requested_started_at.strftime("%I:%M %p") %></span>
+                    <% end %>
+                    <% if adjustment.requested_ended_at.present? %>
+                      <span class="ml-3">Requested end: <%= adjustment.requested_ended_at.strftime("%I:%M %p") %></span>
+                    <% end %>
+                  </div>
+                <% end %>
+
+                <p class="mt-2 text-xs text-gray-400">
+                  Submitted <%= time_ago_in_words(adjustment.created_at) %> ago
+                </p>
+              </div>
+
+              <div class="ml-4 flex-shrink-0 flex items-center gap-2">
+                <button type="button"
+                        data-action="approval#showApproveModal"
+                        data-adjustment-id="<%= adjustment.id %>"
+                        class="inline-flex items-center gap-1 rounded-md bg-green-50 px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-100">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                  Approve
+                </button>
+                <button type="button"
+                        data-action="approval#showRejectModal"
+                        data-adjustment-id="<%= adjustment.id %>"
+                        class="inline-flex items-center gap-1 rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                  Reject
+                </button>
+                <%= link_to "Details", adjustment, class: "text-sm text-gray-600 hover:text-gray-900" %>
+              </div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <!-- Approval Modal -->
+    <div data-approval-target="approveModal" class="hidden relative z-50">
+      <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+      <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+          <div class="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6">
+            <div>
+              <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
+                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </div>
+              <div class="mt-3 text-center sm:mt-5">
+                <h3 class="text-base font-semibold leading-6 text-gray-900">Approve Time Adjustment</h3>
+                <div class="mt-2">
+                  <p class="text-sm text-gray-500">Add optional notes for this approval.</p>
+                </div>
+              </div>
+            </div>
+            <form data-approval-target="approveForm" class="mt-5 sm:mt-6">
+              <div>
+                <label for="approve_notes" class="block text-sm font-medium text-gray-700">Notes (optional)</label>
+                <textarea id="approve_notes" name="notes" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"></textarea>
+              </div>
+              <div class="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
+                <button type="submit" class="inline-flex w-full justify-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 sm:col-start-2">Approve</button>
+                <button type="button" data-action="approval#hideModal" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div data-approval-target="rejectModal" class="hidden relative z-50">
+      <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+      <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+          <div class="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6">
+            <div>
+              <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+                <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </div>
+              <div class="mt-3 text-center sm:mt-5">
+                <h3 class="text-base font-semibold leading-6 text-gray-900">Reject Time Adjustment</h3>
+                <div class="mt-2">
+                  <p class="text-sm text-gray-500">Please provide a reason for rejecting this request.</p>
+                </div>
+              </div>
+            </div>
+            <form data-approval-target="rejectForm" class="mt-5 sm:mt-6">
+              <div>
+                <label for="reject_notes" class="block text-sm font-medium text-gray-700">Reason <span class="text-red-500">*</span></label>
+                <textarea id="reject_notes" name="notes" rows="3" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Explain why this request is being rejected..."></textarea>
+              </div>
+              <div class="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
+                <button type="submit" class="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 sm:col-start-2">Reject</button>
+                <button type="button" data-action="approval#hideModal" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="mt-6">
+    <%= render "shared/pagination", pagy: @pagy %>
+  </div>
+</div>

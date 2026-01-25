@@ -1,0 +1,167 @@
+<div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mb-6">
+    <%= link_to time_adjustments_path, class: "text-sm text-gray-600 hover:text-gray-900 inline-flex items-center" do %>
+      <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Back to Time Adjustments
+    <% end %>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <!-- Header -->
+    <div class="px-6 py-5 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-semibold text-gray-900"><%= @time_adjustment.human_adjustment_type %></h1>
+          <p class="mt-1 text-sm text-gray-500">
+            Requested by <%= @time_adjustment.user.full_name %> on <%= @time_adjustment.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+          </p>
+        </div>
+        <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium <%= @time_adjustment.status_badge_class %>">
+          <%= @time_adjustment.status.humanize %>
+        </span>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="px-6 py-5 space-y-6">
+      <!-- Requester info -->
+      <div class="flex items-center gap-3 pb-4 border-b border-gray-100">
+        <% if @time_adjustment.user.avatar.attached? %>
+          <%= image_tag @time_adjustment.user.avatar, class: "h-12 w-12 rounded-full object-cover" %>
+        <% else %>
+          <div class="h-12 w-12 rounded-full bg-indigo-600 flex items-center justify-center">
+            <span class="text-lg font-medium text-white"><%= @time_adjustment.user.first_name[0] %><%= @time_adjustment.user.last_name[0] %></span>
+          </div>
+        <% end %>
+        <div>
+          <p class="text-sm font-semibold text-gray-900"><%= @time_adjustment.user.full_name %></p>
+          <p class="text-sm text-gray-500"><%= @time_adjustment.user.email %></p>
+          <p class="text-xs text-gray-400"><%= @time_adjustment.user.department&.name || "No Department" %></p>
+        </div>
+      </div>
+
+      <!-- Reason -->
+      <div>
+        <h3 class="text-sm font-medium text-gray-500">Reason for Request</h3>
+        <p class="mt-2 text-sm text-gray-900"><%= @time_adjustment.reason %></p>
+      </div>
+
+      <!-- Time details -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <% if @time_adjustment.requested_date.present? %>
+          <div>
+            <h3 class="text-sm font-medium text-gray-500">Requested Date</h3>
+            <p class="mt-1 text-sm text-gray-900"><%= @time_adjustment.requested_date.strftime("%B %d, %Y") %></p>
+          </div>
+        <% end %>
+
+        <% if @time_adjustment.original_started_at.present? %>
+          <div>
+            <h3 class="text-sm font-medium text-gray-500">Original Start Time</h3>
+            <p class="mt-1 text-sm text-gray-900"><%= @time_adjustment.original_started_at.strftime("%I:%M %p") %></p>
+          </div>
+        <% end %>
+
+        <% if @time_adjustment.requested_started_at.present? %>
+          <div>
+            <h3 class="text-sm font-medium text-gray-500">Requested Start Time</h3>
+            <p class="mt-1 text-sm text-gray-900 font-medium text-indigo-600"><%= @time_adjustment.requested_started_at.strftime("%I:%M %p") %></p>
+          </div>
+        <% end %>
+
+        <% if @time_adjustment.original_ended_at.present? %>
+          <div>
+            <h3 class="text-sm font-medium text-gray-500">Original End Time</h3>
+            <p class="mt-1 text-sm text-gray-900"><%= @time_adjustment.original_ended_at.strftime("%I:%M %p") %></p>
+          </div>
+        <% end %>
+
+        <% if @time_adjustment.requested_ended_at.present? %>
+          <div>
+            <h3 class="text-sm font-medium text-gray-500">Requested End Time</h3>
+            <p class="mt-1 text-sm text-gray-900 font-medium text-indigo-600"><%= @time_adjustment.requested_ended_at.strftime("%I:%M %p") %></p>
+          </div>
+        <% end %>
+
+        <% if @time_adjustment.formatted_duration_change.present? %>
+          <div>
+            <h3 class="text-sm font-medium text-gray-500">Duration Change</h3>
+            <p class="mt-1 text-sm font-medium <%= @time_adjustment.duration_change.positive? ? 'text-green-600' : 'text-red-600' %>">
+              <%= @time_adjustment.formatted_duration_change %>
+            </p>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Related record -->
+      <% if @time_adjustment.adjustable.present? %>
+        <div class="pt-4 border-t border-gray-100">
+          <h3 class="text-sm font-medium text-gray-500">Related Record</h3>
+          <p class="mt-1 text-sm text-gray-900">
+            <% case @time_adjustment.adjustable %>
+            <% when WorkSession %>
+              <%= link_to "Work Session from #{@time_adjustment.adjustable.started_at.strftime('%B %d, %Y')}", work_session_path(@time_adjustment.adjustable), class: "text-indigo-600 hover:text-indigo-800" %>
+            <% when WorkBreak %>
+              Break from <%= @time_adjustment.adjustable.started_at.strftime("%B %d, %Y at %I:%M %p") %>
+            <% end %>
+          </p>
+        </div>
+      <% end %>
+
+      <!-- Reviewer notes (if reviewed) -->
+      <% if @time_adjustment.reviewed? %>
+        <div class="pt-4 border-t border-gray-100">
+          <h3 class="text-sm font-medium text-gray-500">Review Details</h3>
+          <div class="mt-2">
+            <p class="text-sm text-gray-900">
+              <span class="font-medium"><%= @time_adjustment.status.humanize %></span> by
+              <%= @time_adjustment.reviewer&.full_name || "Unknown" %>
+              on <%= @time_adjustment.reviewed_at&.strftime("%B %d, %Y at %I:%M %p") %>
+            </p>
+            <% if @time_adjustment.reviewer_notes.present? %>
+              <p class="mt-2 text-sm text-gray-700 bg-gray-50 rounded-md p-3">
+                <%= @time_adjustment.reviewer_notes %>
+              </p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Actions -->
+    <% if @time_adjustment.pending? %>
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200">
+        <% if policy(@time_adjustment).approve? %>
+          <div class="flex items-center justify-end gap-3">
+            <%= button_to reject_time_adjustment_path(@time_adjustment), method: :post, class: "inline-flex items-center gap-1 rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100", form: { data: { turbo: false, turbo_confirm: "Are you sure you want to reject this request?" } } do %>
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              Reject
+            <% end %>
+            <%= button_to approve_time_adjustment_path(@time_adjustment), method: :post, class: "inline-flex items-center gap-1 rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500", form: { data: { turbo: false } } do %>
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              Approve
+            <% end %>
+          </div>
+        <% elsif policy(@time_adjustment).update? %>
+          <div class="flex items-center justify-between">
+            <p class="text-sm text-gray-500">Waiting for manager approval</p>
+            <div class="flex items-center gap-3">
+              <%= link_to edit_time_adjustment_path(@time_adjustment), class: "text-sm text-indigo-600 hover:text-indigo-800" do %>
+                Edit Request
+              <% end %>
+              <%= button_to @time_adjustment, method: :delete, class: "text-sm text-red-600 hover:text-red-800", form: { data: { turbo_confirm: "Are you sure you want to cancel this request?" } } do %>
+                Cancel Request
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

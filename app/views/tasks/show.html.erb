@@ -1,0 +1,172 @@
+<% content_for :title, @task.title %>
+
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="lg:flex lg:items-center lg:justify-between">
+    <div class="min-w-0 flex-1">
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol role="list" class="flex items-center space-x-4">
+          <li>
+            <%= link_to tasks_path, class: "text-sm font-medium text-gray-500 hover:text-gray-700" do %>
+              Tasks
+            <% end %>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+              </svg>
+              <span class="ml-4 text-sm font-medium text-gray-500"><%= truncate(@task.title, length: 30) %></span>
+            </div>
+          </li>
+        </ol>
+      </nav>
+      <h1 class="mt-2 text-2xl font-bold text-gray-900"><%= @task.title %></h1>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <%= status_badge(@task.status, :task) %>
+        <%= status_badge(@task.priority, :priority) %>
+        <% if @task.project %>
+          <%= link_to @task.project.name, project_path(@task.project), class: "text-sm text-indigo-600 hover:text-indigo-500" %>
+        <% end %>
+      </div>
+    </div>
+    <div class="mt-5 flex lg:mt-0 lg:ml-4">
+      <% if @task.user == current_user %>
+        <% if @task.currently_tracking? %>
+          <%= button_to stop_tracking_task_path(@task), method: :post, class: "inline-flex items-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500" do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
+            </svg>
+            Stop Tracking
+          <% end %>
+        <% elsif current_work_session&.active? && !current_user.tracking_task %>
+          <%= button_to start_tracking_task_path(@task), method: :post, class: "inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500" do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+            </svg>
+            Start Tracking
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if policy(@task).update? %>
+        <%= link_to edit_task_path(@task), class: "ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+          </svg>
+          Edit
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Description -->
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-900">Description</h3>
+        </div>
+        <div class="px-4 py-5 sm:px-6">
+          <% if @task.description.present? %>
+            <p class="text-sm text-gray-700 whitespace-pre-wrap"><%= @task.description %></p>
+          <% else %>
+            <p class="text-sm text-gray-500 italic">No description provided.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Time Entries -->
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-900">Time Entries</h3>
+        </div>
+        <% if @time_entries.any? %>
+          <ul class="divide-y divide-gray-200">
+            <% @time_entries.each do |entry| %>
+              <li class="px-4 py-4 sm:px-6">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-gray-900"><%= entry.user.full_name %></p>
+                    <p class="text-sm text-gray-500">
+                      <%= entry.started_at.strftime("%b %d, %Y %I:%M %p") %>
+                      <% if entry.ended_at %>
+                        - <%= entry.ended_at.strftime("%I:%M %p") %>
+                      <% else %>
+                        <span class="text-green-600">(in progress)</span>
+                      <% end %>
+                    </p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-sm font-medium text-gray-900"><%= entry.formatted_duration %></p>
+                  </div>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <div class="px-4 py-8 text-center">
+            <p class="text-sm text-gray-500">No time entries yet.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <!-- Details -->
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-900">Details</h3>
+        </div>
+        <dl class="divide-y divide-gray-200">
+          <div class="px-4 py-3 sm:px-6 flex justify-between">
+            <dt class="text-sm font-medium text-gray-500">Assigned to</dt>
+            <dd class="text-sm text-gray-900">
+              <% if @task.user %>
+                <%= link_to @task.user.full_name, user_path(@task.user), class: "text-indigo-600 hover:text-indigo-500" %>
+              <% else %>
+                <span class="text-gray-400">Unassigned</span>
+              <% end %>
+            </dd>
+          </div>
+          <div class="px-4 py-3 sm:px-6 flex justify-between">
+            <dt class="text-sm font-medium text-gray-500">Due date</dt>
+            <dd class="text-sm <%= @task.overdue? ? 'text-red-600' : 'text-gray-900' %>">
+              <%= @task.due_date&.strftime("%b %d, %Y") || "-" %>
+            </dd>
+          </div>
+          <div class="px-4 py-3 sm:px-6 flex justify-between">
+            <dt class="text-sm font-medium text-gray-500">Estimated</dt>
+            <dd class="text-sm text-gray-900"><%= @task.estimated_hours || "-" %> hours</dd>
+          </div>
+          <div class="px-4 py-3 sm:px-6 flex justify-between">
+            <dt class="text-sm font-medium text-gray-500">Time spent</dt>
+            <dd class="text-sm text-gray-900"><%= @task.total_time_spent_hours %> hours</dd>
+          </div>
+          <div class="px-4 py-3 sm:px-6 flex justify-between">
+            <dt class="text-sm font-medium text-gray-500">Progress</dt>
+            <dd class="text-sm text-gray-900"><%= @task.progress_percentage %>%</dd>
+          </div>
+          <div class="px-4 py-3 sm:px-6 flex justify-between">
+            <dt class="text-sm font-medium text-gray-500">Created</dt>
+            <dd class="text-sm text-gray-900"><%= @task.created_at.strftime("%b %d, %Y") %></dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Actions -->
+      <% if policy(@task).update? && !@task.completed? %>
+        <div class="bg-white shadow rounded-lg p-4">
+          <h3 class="text-sm font-semibold text-gray-900 mb-3">Actions</h3>
+          <div class="space-y-2">
+            <%= button_to complete_task_path(@task), method: :post, class: "w-full inline-flex justify-center items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500" do %>
+              Mark as Complete
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

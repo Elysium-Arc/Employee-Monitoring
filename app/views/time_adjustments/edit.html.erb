@@ -1,0 +1,23 @@
+<div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mb-6">
+    <%= link_to @time_adjustment, class: "text-sm text-gray-600 hover:text-gray-900 inline-flex items-center" do %>
+      <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+      </svg>
+      Back to Request
+    <% end %>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-6 py-5 border-b border-gray-200">
+      <h1 class="text-xl font-semibold text-gray-900">Edit Time Adjustment Request</h1>
+      <p class="mt-1 text-sm text-gray-500">
+        Update your time adjustment request before it's reviewed.
+      </p>
+    </div>
+
+    <div class="px-6 py-5">
+      <%= render "form", time_adjustment: @time_adjustment %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,161 @@
+<%# 
+  Shared filter component with Ransack
+  
+  Local variables:
+  - search: Ransack search object (@q)
+  - url: Form submission URL
+  - filters: Array of filter configurations
+  - quick_filters: Array of quick filter tabs (optional)
+  
+  Filter configuration options:
+  - name: Ransack predicate (e.g., "status_eq", "created_at_gteq")
+  - label: Display label
+  - type: :select, :text, :date, :date_range, :user_select
+  - options: For select type - array of [label, value] pairs
+  - placeholder: Placeholder text
+  - col_span: Grid column span (1, 2, or 3)
+%>
+
+<div class="bg-white shadow rounded-lg mb-6" data-controller="filters">
+  <!-- Quick Filter Tabs -->
+  <% if local_assigns[:quick_filters].present? %>
+    <div class="border-b border-gray-200">
+      <nav class="px-4 -mb-px flex space-x-6" aria-label="Tabs">
+        <% quick_filters.each do |filter| %>
+          <% active = filter[:active].call(params) rescue false %>
+          <%= link_to filter[:url],
+              class: "#{active ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2",
+              data: { turbo_frame: "_top" } do %>
+            <%= filter[:label] %>
+            <% if filter[:count].present? && filter[:count] > 0 %>
+              <span class="<%= active ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-600' %> rounded-full px-2 py-0.5 text-xs font-medium">
+                <%= filter[:count] %>
+              </span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </nav>
+    </div>
+  <% end %>
+
+  <!-- Advanced Filters -->
+  <div class="p-4">
+    <div class="flex items-center justify-between mb-4">
+      <button type="button" 
+              data-action="filters#toggle"
+              data-filters-target="toggleButton"
+              class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-gray-900">
+        <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+        </svg>
+        <span data-filters-target="toggleText">Show Filters</span>
+        <svg class="h-4 w-4 transition-transform" data-filters-target="toggleIcon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+        </svg>
+      </button>
+
+      <% if params[:q].present? && params[:q].values.any?(&:present?) %>
+        <%= link_to url, class: "text-sm text-gray-500 hover:text-gray-700" do %>
+          <span class="inline-flex items-center gap-1">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Clear filters
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%= search_form_for search, url: url, method: :get, html: { data: { turbo_frame: "_top" } } do |f| %>
+      <div data-filters-target="panel" class="hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <% filters.each do |filter| %>
+            <div class="<%= filter[:col_span] ? "sm:col-span-#{filter[:col_span]}" : '' %>">
+              <% case filter[:type] %>
+              <% when :select %>
+                <%= f.label filter[:name], filter[:label], class: "block text-sm font-medium text-gray-700 mb-1" %>
+                <%= f.select filter[:name], 
+                    options_for_select(filter[:options], params.dig(:q, filter[:name])),
+                    { include_blank: filter[:placeholder] || "All" },
+                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                    
+              <% when :text %>
+                <%= f.label filter[:name], filter[:label], class: "block text-sm font-medium text-gray-700 mb-1" %>
+                <%= f.search_field filter[:name], 
+                    placeholder: filter[:placeholder],
+                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                    
+              <% when :date %>
+                <%= f.label filter[:name], filter[:label], class: "block text-sm font-medium text-gray-700 mb-1" %>
+                <%= f.date_field filter[:name],
+                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+
+              <% when :date_range %>
+                <label class="block text-sm font-medium text-gray-700 mb-1"><%= filter[:label] %></label>
+                <div class="flex items-center gap-2">
+                  <%= f.date_field filter[:from_name], 
+                      placeholder: "From",
+                      class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                  <span class="text-gray-400">-</span>
+                  <%= f.date_field filter[:to_name],
+                      placeholder: "To",
+                      class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+                </div>
+                
+              <% when :user_select %>
+                <%= f.label filter[:name], filter[:label], class: "block text-sm font-medium text-gray-700 mb-1" %>
+                <%= f.collection_select filter[:name], 
+                    filter[:collection],
+                    :id, :full_name,
+                    { include_blank: filter[:placeholder] || "All Users" },
+                    class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="mt-4 flex items-center justify-end gap-3">
+          <%= f.submit "Apply Filters", 
+              class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Active Filters Display -->
+  <% active_filters = filters.select { |f| params.dig(:q, f[:name]).present? || (f[:from_name] && params.dig(:q, f[:from_name]).present?) } %>
+  <% if active_filters.any? %>
+    <div class="px-4 pb-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm text-gray-500">Active filters:</span>
+        <% active_filters.each do |filter| %>
+          <% value = params.dig(:q, filter[:name]) %>
+          <% if filter[:type] == :date_range %>
+            <% from_val = params.dig(:q, filter[:from_name]) %>
+            <% to_val = params.dig(:q, filter[:to_name]) %>
+            <% if from_val.present? || to_val.present? %>
+              <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-700">
+                <%= filter[:label] %>: <%= from_val.presence || '...' %> - <%= to_val.presence || '...' %>
+                <%= link_to url_for(request.query_parameters.deep_merge(q: { filter[:from_name] => nil, filter[:to_name] => nil })), class: "ml-1 text-indigo-400 hover:text-indigo-600" do %>
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                <% end %>
+              </span>
+            <% end %>
+          <% elsif value.present? %>
+            <% display_value = filter[:options]&.find { |opt| opt[1].to_s == value.to_s }&.first || value %>
+            <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-700">
+              <%= filter[:label] %>: <%= display_value %>
+              <%= link_to url_for(request.query_parameters.deep_merge(q: { filter[:name] => nil })), class: "ml-1 text-indigo-400 hover:text-indigo-600" do %>
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              <% end %>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

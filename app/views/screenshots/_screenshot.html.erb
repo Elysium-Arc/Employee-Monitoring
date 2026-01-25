@@ -1,0 +1,50 @@
+<%# Locals: screenshot, show_user: false, show_activity_level: false, show_date: false, size: :medium %>
+<% show_user ||= false %>
+<% show_activity_level ||= false %>
+<% show_date ||= false %>
+<% size ||= :medium %>
+
+<% size_config = {
+  small: { variant: [200, 150], icon: "h-6 w-6" },
+  medium: { variant: [400, 300], icon: "h-8 w-8" },
+  large: { variant: [800, 600], icon: "h-12 w-12" }
+} %>
+<% config = size_config[size] || size_config[:medium] %>
+
+<%= link_to screenshot_path(screenshot), class: "group relative aspect-video bg-gray-100 rounded-lg overflow-hidden shadow hover:shadow-md transition-shadow" do %>
+  <% if screenshot.image.attached? %>
+    <%= image_tag screenshot.image.variant(resize_to_limit: config[:variant]).processed,
+        class: "w-full h-full object-cover group-hover:opacity-90 transition-opacity",
+        loading: "lazy",
+        alt: "Screenshot captured at #{screenshot.captured_at.strftime("%I:%M %p")}" %>
+  <% else %>
+    <div class="w-full h-full flex items-center justify-center bg-gray-200">
+      <svg class="<%= config[:icon] %> text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    </div>
+  <% end %>
+
+  <!-- Hover overlay -->
+  <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all pointer-events-none"></div>
+
+  <!-- Bottom info bar -->
+  <div class="absolute bottom-0 left-0 right-0 px-2 py-1.5 bg-gradient-to-t from-black/60 to-transparent">
+    <% if show_user %>
+      <p class="text-xs text-white font-medium truncate"><%= screenshot.user.full_name %></p>
+    <% end %>
+    <p class="text-xs text-white/80">
+      <%= show_date ? screenshot.captured_at.strftime("%b %d, %I:%M %p") : screenshot.captured_at.strftime("%I:%M %p") %>
+    </p>
+  </div>
+
+  <% if show_activity_level %>
+    <% activity_colors = { "active" => "bg-green-500", "idle" => "bg-yellow-500", "away" => "bg-red-500" } %>
+    <div class="absolute top-2 right-2">
+      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-white/90 text-gray-800">
+        <span class="w-2 h-2 rounded-full mr-1 <%= activity_colors[screenshot.activity_level] || 'bg-gray-400' %>"></span>
+        <%= screenshot.activity_level.humanize %>
+      </span>
+    </div>
+  <% end %>
+<% end %>

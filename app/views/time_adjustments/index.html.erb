@@ -1,0 +1,130 @@
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="sm:flex sm:items-center sm:justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Time Adjustments</h1>
+      <p class="mt-1 text-sm text-gray-500">
+        View and manage your time adjustment requests
+      </p>
+    </div>
+    <div class="mt-4 sm:mt-0 flex items-center gap-4">
+      <% if policy(TimeAdjustment).pending? %>
+        <%= link_to pending_time_adjustments_path, class: "inline-flex items-center gap-2 rounded-md bg-yellow-50 px-3 py-2 text-sm font-semibold text-yellow-700 hover:bg-yellow-100" do %>
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Pending Review
+          <% pending_count = current_user.pending_team_adjustments.count %>
+          <% if pending_count > 0 %>
+            <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-yellow-600 text-xs text-white"><%= pending_count %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= link_to new_time_adjustment_path, class: "inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" do %>
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        New Request
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <%
+    quick_filters = [
+      { label: "All", url: time_adjustments_path, active: ->(p) { p[:q].blank? || p.dig(:q, :status_eq).blank? } },
+      { label: "Pending", url: time_adjustments_path(q: { status_eq: "pending" }), active: ->(p) { p.dig(:q, :status_eq) == "pending" }, count: policy_scope(TimeAdjustment).pending.count },
+      { label: "Approved", url: time_adjustments_path(q: { status_eq: "approved" }), active: ->(p) { p.dig(:q, :status_eq) == "approved" } },
+      { label: "Rejected", url: time_adjustments_path(q: { status_eq: "rejected" }), active: ->(p) { p.dig(:q, :status_eq) == "rejected" } }
+    ]
+
+    filters = [
+      { name: :adjustment_type_eq, label: "Type", type: :select, options: TimeAdjustment.adjustment_types.keys.map { |k| [TimeAdjustment.new(adjustment_type: k).human_adjustment_type, k] }, placeholder: "All Types" },
+      { name: :status_eq, label: "Status", type: :select, options: TimeAdjustment.statuses.keys.map { |k| [k.humanize, k] }, placeholder: "All Statuses" },
+      { label: "Date Range", type: :date_range, from_name: :created_at_gteq, to_name: :created_at_lteq, col_span: 2 }
+    ]
+  %>
+
+  <%= render "shared/filters", search: @q, url: time_adjustments_path, filters: filters, quick_filters: quick_filters %>
+
+  <!-- Adjustments list -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <% if @time_adjustments.empty? %>
+      <div class="px-4 py-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="mt-4 text-sm font-medium text-gray-900">No time adjustments</h3>
+        <p class="mt-1 text-sm text-gray-500">
+          <% if params[:q].present? %>
+            No adjustments match your filters. Try adjusting your search criteria.
+          <% else %>
+            You haven't made any time adjustment requests yet.
+          <% end %>
+        </p>
+        <div class="mt-6">
+          <%= link_to new_time_adjustment_path, class: "inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" do %>
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            New Request
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <%= sort_link(@q, :adjustment_type, "Type", default_order: :asc) %>
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <%= sort_link(@q, :requested_date, "Date", default_order: :desc) %>
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <%= sort_link(@q, :status, "Status", default_order: :asc) %>
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <%= sort_link(@q, :created_at, "Submitted", default_order: :desc) %>
+            </th>
+            <th scope="col" class="relative px-6 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @time_adjustments.each do |adjustment| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm font-medium text-gray-900"><%= adjustment.human_adjustment_type %></div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900">
+                  <%= adjustment.requested_date&.strftime("%b %d, %Y") || adjustment.requested_started_at&.strftime("%b %d, %Y") || "N/A" %>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="text-sm text-gray-500 truncate max-w-xs"><%= truncate(adjustment.reason, length: 50) %></div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium <%= adjustment.status_badge_class %>">
+                  <%= adjustment.status.humanize %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= time_ago_in_words(adjustment.created_at) %> ago
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <%= link_to "View", adjustment, class: "text-indigo-600 hover:text-indigo-900" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </div>
+
+  <!-- Pagination -->
+  <div class="mt-6">
+    <%= render "shared/pagination", pagy: @pagy %>
+  </div>
+</div>

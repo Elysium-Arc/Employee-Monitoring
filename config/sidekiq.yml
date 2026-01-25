@@ -1,0 +1,11 @@
+# Sidekiq Configuration
+# https://github.com/mperham/sidekiq/wiki/Advanced-Options
+
+:concurrency: 5
+:timeout: 25
+
+:queues:
+  - [critical, 4]
+  - [default, 3]
+  - [reports, 2]
+  - [maintenance, 1]

@@ -1,0 +1,76 @@
+<% content_for :title, "Team Members" %>
+
+<div class="space-y-6">
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Team Members</h1>
+      <p class="mt-1 text-sm text-gray-500">Manage your team and view their activity.</p>
+    </div>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <% if @users.any? %>
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Today's Hours</th>
+            <th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @users.each do |user| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <% if user.avatar.attached? %>
+                    <%= image_tag user.avatar, class: "h-10 w-10 rounded-full object-cover" %>
+                  <% else %>
+                    <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center">
+                      <span class="text-sm font-medium text-white"><%= user.first_name[0] %><%= user.last_name[0] %></span>
+                    </div>
+                  <% end %>
+                  <div class="ml-4">
+                    <div class="text-sm font-medium text-gray-900"><%= user.full_name %></div>
+                    <div class="text-sm text-gray-500"><%= user.email %></div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <%= user.department&.name || "No Department" %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
+                <%= user.role %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% if !user.active? %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Inactive</span>
+                <% elsif user.working? %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Working</span>
+                <% else %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Offline</span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <%= user.today_worked_hours %> hrs
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <%= link_to "View", user_path(user), class: "text-indigo-600 hover:text-indigo-900" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <div class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
+        <%= render "shared/pagination", pagy: @pagy %>
+      </div>
+    <% else %>
+      <div class="text-center py-12">
+        <p class="text-sm text-gray-500">No team members found.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

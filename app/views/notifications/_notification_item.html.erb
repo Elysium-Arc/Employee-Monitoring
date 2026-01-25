@@ -1,0 +1,37 @@
+<div id="notification_<%= notification.id %>"
+     class="px-4 py-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0 <%= notification.unread? ? 'bg-indigo-50' : '' %>"
+     data-notification-id="<%= notification.id %>"
+     data-action="click->notification#markAsRead">
+  <a href="<%= notification.action_path || notifications_path %>" class="block">
+    <div class="flex items-start gap-3">
+      <!-- Icon -->
+      <div class="flex-shrink-0">
+        <div class="h-8 w-8 rounded-full flex items-center justify-center <%= notification_icon_bg_class(notification) %>">
+          <%= render_notification_icon(notification) %>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-gray-900 truncate">
+          <%= notification.title %>
+        </p>
+        <% if notification.message.present? %>
+          <p class="text-sm text-gray-500 line-clamp-2">
+            <%= notification.message %>
+          </p>
+        <% end %>
+        <p class="text-xs text-gray-400 mt-1">
+          <%= time_ago_in_words(notification.created_at) %> ago
+        </p>
+      </div>
+
+      <!-- Unread indicator -->
+      <% if notification.unread? %>
+        <div class="flex-shrink-0">
+          <span class="inline-block h-2 w-2 rounded-full bg-indigo-600"></span>
+        </div>
+      <% end %>
+    </div>
+  </a>
+</div>

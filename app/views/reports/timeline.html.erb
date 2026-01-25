@@ -1,0 +1,171 @@
+<% content_for :title, "Timeline Report" %>
+
+<div class="space-y-6">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Timeline Report</h1>
+      <p class="mt-1 text-sm text-gray-500">View time entries across your team</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white shadow rounded-lg p-4">
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- View Toggle -->
+      <div class="flex rounded-md shadow-sm">
+        <%= link_to "Day", timeline_reports_path(date: @date, view: "day"),
+            class: "relative inline-flex items-center px-4 py-2 text-sm font-medium #{@view_type == 'day' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'} rounded-l-md border border-gray-300" %>
+        <%= link_to "Week", timeline_reports_path(date: @date, view: "week"),
+            class: "relative -ml-px inline-flex items-center px-4 py-2 text-sm font-medium #{@view_type == 'week' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'} rounded-r-md border border-gray-300" %>
+      </div>
+
+      <!-- Date Navigation -->
+      <div class="flex items-center gap-2">
+        <% if @view_type == "week" %>
+          <%= link_to timeline_reports_path(date: @week_start - 1.week, view: "week"), class: "p-2 text-gray-400 hover:text-gray-500" do %>
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
+            </svg>
+          <% end %>
+          <span class="text-sm font-medium text-gray-900">
+            <%= @week_start.strftime("%b %d") %> - <%= @week_end.strftime("%b %d, %Y") %>
+          </span>
+          <%= link_to timeline_reports_path(date: @week_start + 1.week, view: "week"), class: "p-2 text-gray-400 hover:text-gray-500" do %>
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+            </svg>
+          <% end %>
+        <% else %>
+          <%= link_to timeline_reports_path(date: @date - 1.day, view: "day"), class: "p-2 text-gray-400 hover:text-gray-500" do %>
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
+            </svg>
+          <% end %>
+          <span class="text-sm font-medium text-gray-900">
+            <%= @date.strftime("%A, %B %d, %Y") %>
+          </span>
+          <%= link_to timeline_reports_path(date: @date + 1.day, view: "day"), class: "p-2 text-gray-400 hover:text-gray-500" do %>
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+            </svg>
+          <% end %>
+        <% end %>
+      </div>
+
+      <!-- Today Button -->
+      <%= link_to "Today", timeline_reports_path(view: @view_type), class: "inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Total Time</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900">
+        <%= format_duration_hm(@total_duration) %>
+      </dd>
+    </div>
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Time Entries</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @entries_count %></dd>
+    </div>
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Task Entries</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-indigo-600"><%= @task_entries_count %></dd>
+    </div>
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">General Entries</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-purple-600"><%= @general_entries_count %></dd>
+    </div>
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Active Users</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-green-600"><%= @active_users %></dd>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <% if @grouped_entries.any? %>
+      <% @grouped_entries.sort.reverse.each do |date, entries| %>
+        <div class="border-b border-gray-200 last:border-b-0">
+          <div class="px-4 py-3 bg-gray-50">
+            <h3 class="text-sm font-semibold text-gray-900"><%= date.strftime("%A, %B %d, %Y") %></h3>
+            <p class="text-xs text-gray-500">
+              <%= entries.count %> entries &middot;
+              <%= (entries.select(&:ended_at).sum(&:duration_seconds) / 3600.0).round(1) %>h total
+            </p>
+          </div>
+          <div class="divide-y divide-gray-200">
+            <% entries.sort_by(&:started_at).reverse.each do |entry| %>
+              <div class="px-4 py-4 sm:px-6 hover:bg-gray-50">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-4 min-w-0 flex-1">
+                    <!-- User Avatar -->
+                    <div class="flex-shrink-0">
+                      <% if entry.user.avatar.attached? %>
+                        <%= image_tag entry.user.avatar, class: "h-10 w-10 rounded-full object-cover" %>
+                      <% else %>
+                        <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center">
+                          <span class="text-sm font-medium text-white"><%= entry.user.first_name[0] %><%= entry.user.last_name[0] %></span>
+                        </div>
+                      <% end %>
+                    </div>
+
+                    <!-- Entry Details -->
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2">
+                        <p class="text-sm font-medium text-gray-900 truncate"><%= entry.display_title %></p>
+                        <% if entry.general_entry? %>
+                          <span class="inline-flex items-center rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-800">General</span>
+                        <% else %>
+                          <span class="inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">Task</span>
+                        <% end %>
+                        <% if entry.active? %>
+                          <span class="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 animate-pulse">Active</span>
+                        <% end %>
+                      </div>
+                      <div class="mt-1 flex items-center gap-4 text-sm text-gray-500">
+                        <span class="font-medium"><%= entry.user.full_name %></span>
+                        <span>&middot;</span>
+                        <span>
+                          <%= entry.started_at.strftime("%I:%M %p") %>
+                          <% if entry.ended_at %>
+                            - <%= entry.ended_at.strftime("%I:%M %p") %>
+                          <% else %>
+                            - ongoing
+                          <% end %>
+                        </span>
+                        <% if entry.task&.project %>
+                          <span>&middot;</span>
+                          <span><%= entry.task.project.name %></span>
+                        <% end %>
+                      </div>
+                      <% if entry.notes.present? && entry.task.present? %>
+                        <p class="mt-1 text-sm text-gray-600 truncate"><%= entry.notes %></p>
+                      <% end %>
+                    </div>
+                  </div>
+                  <div class="ml-4 flex-shrink-0 text-right">
+                    <p class="text-sm font-semibold text-gray-900"><%= entry.formatted_duration %></p>
+                    <% if entry.task %>
+                      <p class="text-xs text-gray-500"><%= entry.task.status.humanize %></p>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="px-4 py-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="mt-2 text-sm font-semibold text-gray-900">No time entries</h3>
+        <p class="mt-1 text-sm text-gray-500">No time entries found for this period.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

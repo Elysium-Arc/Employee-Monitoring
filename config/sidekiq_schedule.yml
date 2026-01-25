@@ -1,0 +1,51 @@
+# Sidekiq Cron Schedule
+# Syntax: https://github.com/ondrejbartas/sidekiq-cron
+
+daily_report:
+  cron: "0 1 * * *"
+  class: "DailyReportJob"
+  queue: reports
+  description: "Generate daily reports at 1 AM"
+
+screenshot_cleanup:
+  cron: "0 3 * * *"
+  class: "ScreenshotCleanupJob"
+  queue: maintenance
+  description: "Clean up old screenshots at 3 AM"
+
+session_auto_end:
+  cron: "0 * * * *"
+  class: "SessionAutoEndJob"
+  queue: maintenance
+  description: "Auto-end stale sessions every hour"
+
+heartbeat_monitor:
+  cron: "*/3 * * * *"
+  class: "HeartbeatMonitorJob"
+  queue: default
+  description: "Monitor user heartbeats and mark inactive users as away every 3 minutes"
+
+stale_session_cleanup:
+  cron: "0 */4 * * *"
+  class: "StaleSessionCleanupJob"
+  queue: maintenance
+  description: "Clean up stale sessions inactive for 12+ hours every 4 hours"
+
+# Alert detection jobs
+idle_alert:
+  cron: "*/5 * * * *"
+  class: "IdleAlertJob"
+  queue: default
+  description: "Check for idle employees every 5 minutes"
+
+missed_shift_alert:
+  cron: "*/15 6-12 * * 1-5"
+  class: "MissedShiftAlertJob"
+  queue: default
+  description: "Check for missed shifts every 15 minutes on weekday mornings (6 AM - 12 PM)"
+
+break_alert:
+  cron: "*/10 * * * *"
+  class: "BreakAlertJob"
+  queue: default
+  description: "Check for extended breaks every 10 minutes"

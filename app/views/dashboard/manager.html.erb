@@ -1,0 +1,181 @@
+<% content_for :title, "Manager Dashboard" %>
+
+<div class="space-y-6" data-controller="manager-dashboard" data-manager-dashboard-department-id-value="<%= current_user.department_id %>" data-manager-dashboard-is-admin-value="<%= current_user.admin? %>">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Team Dashboard</h1>
+      <p class="mt-1 text-sm text-gray-500"><%= Date.current.strftime("%A, %B %d, %Y") %></p>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="relative flex h-2 w-2">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+      </span>
+      <span class="text-sm text-gray-500">Live</span>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+    <!-- Team Working Now -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Online</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-green-600" data-manager-dashboard-target="onlineCount"><%= @working_now.count %></dd>
+      <dd class="mt-1 text-sm text-gray-500">working now</dd>
+    </div>
+
+    <!-- Idle -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Idle</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-yellow-600" data-manager-dashboard-target="idleCount">0</dd>
+      <dd class="mt-1 text-sm text-gray-500">low activity</dd>
+    </div>
+
+    <!-- Away -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Away</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-orange-600" data-manager-dashboard-target="awayCount">0</dd>
+      <dd class="mt-1 text-sm text-gray-500">on break</dd>
+    </div>
+
+    <!-- Offline -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Offline</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-400" data-manager-dashboard-target="offlineCount"><%= @offline_count %></dd>
+      <dd class="mt-1 text-sm text-gray-500">not working</dd>
+    </div>
+
+    <!-- Team Hours Today -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Team Hours Today</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @team_today_hours.round(1) %></dd>
+    </div>
+
+    <!-- Screenshots Today -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Screenshots Today</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @team_screenshots_today %></dd>
+    </div>
+
+    <!-- Overdue Tasks -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Overdue Tasks</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight <%= @overdue_tasks_count > 0 ? 'text-red-600' : 'text-gray-900' %>"><%= @overdue_tasks_count %></dd>
+    </div>
+  </div>
+
+  <!-- Activity Feed -->
+  <div class="overflow-hidden rounded-lg bg-white shadow">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-semibold text-gray-900">Live Activity Feed</h3>
+    </div>
+    <div class="px-4 py-3 max-h-48 overflow-y-auto" data-manager-dashboard-target="activityFeed">
+      <p class="text-sm text-gray-500 text-center py-4">Activity will appear here in real-time...</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <!-- Team Members Status -->
+    <div class="overflow-hidden rounded-lg bg-white shadow">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Team Members</h3>
+          <%= link_to "View all", users_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+        </div>
+      </div>
+      <ul class="divide-y divide-gray-200 max-h-96 overflow-y-auto" data-manager-dashboard-target="teamList">
+        <% @team_members.each do |member| %>
+          <li class="px-4 py-4 sm:px-6" data-user-id="<%= member.id %>">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="relative">
+                  <% if member.avatar.attached? %>
+                    <%= image_tag member.avatar, class: "h-10 w-10 rounded-full object-cover" %>
+                  <% else %>
+                    <div class="h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center">
+                      <span class="text-sm font-medium text-white"><%= member.first_name[0] %><%= member.last_name[0] %></span>
+                    </div>
+                  <% end %>
+                  <!-- Status indicator dot -->
+                  <span class="absolute bottom-0 right-0 block h-3 w-3 rounded-full ring-2 ring-white <%= member.working? ? 'bg-green-400' : 'bg-gray-300' %>" data-status-dot></span>
+                </div>
+                <div>
+                  <%= link_to member.full_name, user_path(member), class: "text-sm font-medium text-gray-900 hover:text-indigo-600" %>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= member.working? ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' %>" data-status-badge>
+                      <%= member.working? ? 'Online' : 'Offline' %>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-medium text-gray-900" data-session-duration><%= member.current_session&.formatted_duration || '--:--:--' %></p>
+                <p class="text-xs text-gray-500"><%= member.today_worked_hours %> hrs today</p>
+              </div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+
+    <!-- Active Sessions -->
+    <div class="overflow-hidden rounded-lg bg-white shadow">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Active Sessions</h3>
+      </div>
+      <div class="divide-y divide-gray-200 max-h-96 overflow-y-auto">
+        <% if @team_sessions.any? %>
+          <% @team_sessions.each do |session| %>
+            <div class="px-4 py-4 sm:px-6">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="flex-shrink-0">
+                    <% if session.user.avatar.attached? %>
+                      <%= image_tag session.user.avatar, class: "h-8 w-8 rounded-full object-cover" %>
+                    <% else %>
+                      <div class="h-8 w-8 rounded-full bg-indigo-600 flex items-center justify-center">
+                        <span class="text-xs font-medium text-white"><%= session.user.first_name[0] %><%= session.user.last_name[0] %></span>
+                      </div>
+                    <% end %>
+                  </div>
+                  <div>
+                    <%= link_to session.user.full_name, user_path(session.user), class: "text-sm font-medium text-gray-900 hover:text-indigo-600" %>
+                    <p class="text-xs text-gray-500">Started <%= time_ago_in_words(session.started_at) %> ago</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <%= status_badge(session.status, :session) %>
+                  <p class="text-sm font-medium text-gray-900 mt-1"><%= session.formatted_duration %></p>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="px-4 py-8 text-center">
+            <p class="text-sm text-gray-500">No active sessions</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Team Screenshots -->
+  <% if @recent_team_screenshots.any? %>
+    <div class="overflow-hidden rounded-lg bg-white shadow">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Recent Team Screenshots</h3>
+          <%= link_to "View all", screenshots_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+          <% @recent_team_screenshots.each do |screenshot| %>
+            <%= render "screenshots/screenshot", screenshot: screenshot, show_user: true, size: :small %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

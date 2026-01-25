@@ -1,0 +1,160 @@
+<% content_for :title, "Admin Dashboard" %>
+
+<div class="space-y-6">
+  <!-- Page Header -->
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+    <p class="mt-1 text-sm text-gray-500"><%= Date.current.strftime("%A, %B %d, %Y") %></p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <!-- Total Employees -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Total Employees</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @total_users %></dd>
+    </div>
+
+    <!-- Working Now -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Working Now</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-green-600"><%= @working_now_count %></dd>
+    </div>
+
+    <!-- Total Hours Today -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Total Hours Today</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @today_hours.round(1) %></dd>
+    </div>
+
+    <!-- Screenshots Today -->
+    <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:p-6">
+      <dt class="truncate text-sm font-medium text-gray-500">Screenshots Today</dt>
+      <dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900"><%= @screenshots_today %></dd>
+    </div>
+  </div>
+
+  <!-- Department Overview -->
+  <div class="overflow-hidden rounded-lg bg-white shadow">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-gray-900">Department Overview</h3>
+        <%= link_to "Manage Departments", departments_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Manager</th>
+            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Employees</th>
+            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Working Now</th>
+            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Hours Today</th>
+            <th scope="col" class="relative px-6 py-3">
+              <span class="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @department_stats.each do |stat| %>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm font-medium text-gray-900"><%= stat[:department].name %></div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% if stat[:department].manager %>
+                  <%= link_to stat[:department].manager.full_name, user_path(stat[:department].manager), class: "text-sm text-indigo-600 hover:text-indigo-900" %>
+                <% else %>
+                  <span class="text-sm text-gray-500">No manager assigned</span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-center">
+                <span class="text-sm text-gray-900"><%= stat[:employee_count] %></span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-center">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= stat[:working_count] > 0 ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' %>">
+                  <%= stat[:working_count] %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-center">
+                <span class="text-sm text-gray-900"><%= stat[:today_hours].round(1) %></span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <%= link_to "View", department_path(stat[:department]), class: "text-indigo-600 hover:text-indigo-900" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <!-- Recent Sessions -->
+    <div class="overflow-hidden rounded-lg bg-white shadow">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold text-gray-900">Recent Sessions</h3>
+          <%= link_to "View all", work_sessions_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-500" %>
+        </div>
+      </div>
+      <div class="divide-y divide-gray-200 max-h-96 overflow-y-auto">
+        <% @recent_sessions.each do |session| %>
+          <div class="px-4 py-4 sm:px-6">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="flex-shrink-0">
+                  <% if session.user.avatar.attached? %>
+                    <%= image_tag session.user.avatar, class: "h-8 w-8 rounded-full object-cover" %>
+                  <% else %>
+                    <div class="h-8 w-8 rounded-full bg-indigo-600 flex items-center justify-center">
+                      <span class="text-xs font-medium text-white"><%= session.user.first_name[0] %><%= session.user.last_name[0] %></span>
+                    </div>
+                  <% end %>
+                </div>
+                <div>
+                  <%= link_to session.user.full_name, user_path(session.user), class: "text-sm font-medium text-gray-900 hover:text-indigo-600" %>
+                  <p class="text-xs text-gray-500"><%= session.user.department&.name || "No department" %></p>
+                </div>
+              </div>
+              <div class="text-right">
+                <%= status_badge(session.status, :session) %>
+                <p class="text-sm font-medium text-gray-900 mt-1"><%= session.formatted_duration %></p>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="overflow-hidden rounded-lg bg-white shadow">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Recent Activity</h3>
+      </div>
+      <div class="divide-y divide-gray-200 max-h-96 overflow-y-auto">
+        <% @recent_activity.each do |activity| %>
+          <div class="px-4 py-4 sm:px-6">
+            <div class="flex items-start gap-3">
+              <div class="flex-shrink-0">
+                <div class="h-8 w-8 rounded-full bg-gray-100 flex items-center justify-center">
+                  <svg class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm text-gray-900">
+                  <span class="font-medium"><%= activity.user.full_name %></span>
+                  <%= activity.description %>
+                </p>
+                <p class="text-xs text-gray-500"><%= time_ago_in_words(activity.created_at) %> ago</p>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

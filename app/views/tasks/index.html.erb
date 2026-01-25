@@ -1,0 +1,115 @@
+<% content_for :title, "Tasks" %>
+
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Tasks</h1>
+      <p class="mt-1 text-sm text-gray-500">Manage and track your tasks</p>
+    </div>
+    <% if policy(Task).create? %>
+      <div class="mt-4 sm:mt-0">
+        <%= link_to new_task_path, class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+          </svg>
+          New Task
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white shadow rounded-lg p-4">
+    <%= form_with url: tasks_path, method: :get, class: "grid grid-cols-1 sm:grid-cols-4 gap-4" do |f| %>
+      <div>
+        <%= f.select :status, options_for_select([["All Statuses", ""], ["Pending", "pending"], ["In Progress", "in_progress"], ["Completed", "completed"], ["Blocked", "blocked"]], params[:status]), {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      </div>
+      <div>
+        <%= f.select :priority, options_for_select([["All Priorities", ""], ["Low", "low"], ["Medium", "medium"], ["High", "high"], ["Urgent", "urgent"]], params[:priority]), {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      </div>
+      <div>
+        <%= f.select :project_id, options_for_select([["All Projects", ""]] + Project.ordered.map { |p| [p.name, p.id] }, params[:project_id]), {}, class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      </div>
+      <div>
+        <%= f.submit "Filter", class: "w-full inline-flex justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Tasks List -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <ul class="divide-y divide-gray-200">
+      <% @tasks.each do |task| %>
+        <li class="px-6 py-4 hover:bg-gray-50">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <%= link_to task.title, task_path(task), class: "text-sm font-medium text-indigo-600 hover:text-indigo-900 truncate" %>
+                <%= status_badge(task.status, :task) %>
+                <%= status_badge(task.priority, :priority) %>
+              </div>
+              <div class="mt-1 flex items-center gap-4 text-sm text-gray-500">
+                <% if task.project %>
+                  <span><%= task.project.name %></span>
+                <% end %>
+                <% if task.user %>
+                  <span>Assigned to <%= task.user.full_name %></span>
+                <% end %>
+                <% if task.due_date %>
+                  <span class="<%= task.overdue? ? 'text-red-600' : '' %>">
+                    Due <%= task.due_date.strftime("%b %d, %Y") %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-right">
+                <p class="text-sm font-medium text-gray-900"><%= task.total_time_spent_hours %> hrs</p>
+                <% if task.estimated_hours %>
+                  <p class="text-xs text-gray-500">of <%= task.estimated_hours %> estimated</p>
+                <% end %>
+              </div>
+              <% if task.user == current_user %>
+                <% if task.currently_tracking? %>
+                  <%= button_to stop_tracking_task_path(task), method: :post, class: "inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100" do %>
+                    Stop
+                  <% end %>
+                <% elsif current_work_session&.active? && !current_user.tracking_task %>
+                  <%= button_to start_tracking_task_path(task), method: :post, class: "inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 hover:bg-green-100" do %>
+                    Track
+                  <% end %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if @tasks.empty? %>
+      <div class="px-6 py-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <h3 class="mt-2 text-sm font-semibold text-gray-900">No tasks found</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by creating a new task.</p>
+        <% if policy(Task).create? %>
+          <div class="mt-6">
+            <%= link_to new_task_path, class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" do %>
+              <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+              </svg>
+              New Task
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Pagination -->
+  <div class="mt-6">
+    <%= render "shared/pagination", pagy: @pagy %>
+  </div>
+</div>

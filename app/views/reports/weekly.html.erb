@@ -1,0 +1,74 @@
+<% content_for :title, "Weekly Report" %>
+
+<div class="space-y-6">
+  <div>
+    <nav class="flex" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2">
+        <li><%= link_to "Reports", reports_path, class: "text-sm font-medium text-gray-500 hover:text-gray-700" %></li>
+        <li class="flex items-center">
+          <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+          </svg>
+          <span class="ml-2 text-sm font-medium text-gray-900">Weekly Report</span>
+        </li>
+      </ol>
+    </nav>
+    <h1 class="mt-2 text-2xl font-bold text-gray-900">Weekly Report</h1>
+    <p class="mt-1 text-sm text-gray-500"><%= @week_start.strftime("%B %d") %> - <%= @week_end.strftime("%B %d, %Y") %></p>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-4">
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500">Total Hours</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= @total_hours %></dd>
+      </div>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500">Active Employees</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= @active_employees %></dd>
+      </div>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500">Total Sessions</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= @sessions.count %></dd>
+      </div>
+    </div>
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500">Avg. Hours/Day</dt>
+        <dd class="mt-1 text-3xl font-semibold text-gray-900"><%= (@total_hours / 7.0).round(1) %></dd>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Breakdown -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-semibold text-gray-900">Daily Breakdown</h3>
+    </div>
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Day</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sessions</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hours</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Active Employees</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <% @daily_stats.each do |day, stats| %>
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= day.strftime("%A, %b %d") %></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= stats[:sessions] %></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= stats[:hours] %></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= stats[:employees] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

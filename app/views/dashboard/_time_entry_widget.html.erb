@@ -1,0 +1,83 @@
+<%
+  # Support both local and instance variables
+  current_time_entry = local_assigns[:current_time_entry] || @current_time_entry
+  ongoing_session = local_assigns[:ongoing_session] || @ongoing_session
+  active_tasks = local_assigns[:active_tasks] || @active_tasks || []
+%>
+
+<div id="time_entry_widget" class="overflow-hidden rounded-lg bg-white shadow">
+  <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+    <h3 class="text-lg font-semibold text-gray-900">Time Tracking</h3>
+  </div>
+  <div class="px-4 py-5 sm:p-6">
+    <% if local_assigns[:error] %>
+      <div class="mb-4 rounded-md bg-red-50 p-4">
+        <p class="text-sm text-red-700"><%= error %></p>
+      </div>
+    <% end %>
+
+    <% if current_time_entry %>
+      <!-- Currently tracking -->
+      <div class="text-center" data-controller="time-entry-timer" data-time-entry-timer-started-at-value="<%= current_time_entry.started_at.iso8601 %>">
+        <div class="mb-4">
+          <% if current_time_entry.task %>
+            <span class="inline-flex items-center rounded-full bg-indigo-100 px-3 py-0.5 text-sm font-medium text-indigo-800">
+              Task
+            </span>
+          <% else %>
+            <span class="inline-flex items-center rounded-full bg-purple-100 px-3 py-0.5 text-sm font-medium text-purple-800">
+              General
+            </span>
+          <% end %>
+        </div>
+        <p class="text-sm text-gray-500 mb-2">Currently tracking</p>
+        <p class="text-lg font-medium text-gray-900 mb-4"><%= current_time_entry.display_title %></p>
+        <p class="text-4xl font-bold text-indigo-600 mb-6" data-time-entry-timer-target="display">
+          <%= current_time_entry.formatted_duration %>
+        </p>
+        <%= button_to stop_time_entry_path(current_time_entry), method: :post, class: "inline-flex items-center rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600", data: { turbo_stream: true } do %>
+          <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
+          </svg>
+          Stop Tracking
+        <% end %>
+      </div>
+    <% elsif ongoing_session&.active? %>
+      <!-- Has active session, can start tracking -->
+      <div>
+        <%= form_with url: time_entries_path, method: :post, class: "space-y-4", data: { turbo_stream: true } do |f| %>
+          <div>
+            <label for="time_entry_task_id" class="block text-sm font-medium text-gray-700">Task (optional)</label>
+            <%= f.select :task_id, options_from_collection_for_select(active_tasks, :id, :title), { include_blank: "General time entry" }, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", id: "time_entry_task_id" %>
+          </div>
+          <div>
+            <label for="time_entry_notes" class="block text-sm font-medium text-gray-700">Description</label>
+            <%= f.text_area :notes, rows: 2, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", placeholder: "What are you working on? (required if no task selected)", id: "time_entry_notes" %>
+            <p class="mt-1 text-xs text-gray-500">Required when no task is selected</p>
+          </div>
+          <div>
+            <%= f.submit "Start Tracking", class: "w-full inline-flex justify-center items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+          </div>
+        <% end %>
+      </div>
+    <% elsif ongoing_session&.paused? %>
+      <!-- Session is paused (on break) -->
+      <div class="text-center py-6">
+        <svg class="mx-auto h-12 w-12 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" />
+        </svg>
+        <h3 class="mt-2 text-sm font-semibold text-gray-900">On Break</h3>
+        <p class="mt-1 text-sm text-gray-500">Resume your shift to start tracking time.</p>
+      </div>
+    <% else %>
+      <!-- No active session -->
+      <div class="text-center py-6">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="mt-2 text-sm font-semibold text-gray-900">No active session</h3>
+        <p class="mt-1 text-sm text-gray-500">Start your shift first to track time.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

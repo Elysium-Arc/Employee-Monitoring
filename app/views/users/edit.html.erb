@@ -1,0 +1,81 @@
+<% content_for :title, "Edit User" %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="mb-6">
+    <nav class="flex" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2">
+        <li><%= link_to "Team", users_path, class: "text-sm font-medium text-gray-500 hover:text-gray-700" %></li>
+        <li class="flex items-center">
+          <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+          </svg>
+          <%= link_to @user.full_name, user_path(@user), class: "ml-2 text-sm font-medium text-gray-500 hover:text-gray-700" %>
+        </li>
+        <li class="flex items-center">
+          <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+          </svg>
+          <span class="ml-2 text-sm font-medium text-gray-900">Edit</span>
+        </li>
+      </ol>
+    </nav>
+    <h1 class="mt-2 text-2xl font-bold text-gray-900">Edit User</h1>
+  </div>
+
+  <%= form_with model: @user, class: "space-y-6" do |f| %>
+    <% if @user.errors.any? %>
+      <div class="rounded-md bg-red-50 p-4">
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">There were errors with your submission</h3>
+          <div class="mt-2 text-sm text-red-700">
+            <ul class="list-disc pl-5 space-y-1">
+              <% @user.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">User Information</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div>
+            <%= f.label :first_name, class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :first_name, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+          </div>
+          <div>
+            <%= f.label :last_name, class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :last_name, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Email</label>
+          <input type="email" value="<%= @user.email %>" disabled class="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 shadow-sm sm:text-sm" />
+        </div>
+
+        <% if current_user.admin? %>
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div>
+              <%= f.label :role, class: "block text-sm font-medium text-gray-700" %>
+              <%= f.select :role, options_for_select([["Employee", "employee"], ["Manager", "manager"], ["Admin", "admin"]], @user.role), {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+            </div>
+            <div>
+              <%= f.label :department_id, "Department", class: "block text-sm font-medium text-gray-700" %>
+              <%= f.select :department_id, options_from_collection_for_select(@departments, :id, :name, @user.department_id), { include_blank: "No Department" }, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      <div class="px-4 py-3 bg-gray-50 text-right sm:px-6 rounded-b-lg flex justify-end gap-3">
+        <%= link_to "Cancel", user_path(@user), class: "inline-flex justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+        <%= f.submit "Update User", class: "inline-flex justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 cursor-pointer" %>
+      </div>
+    </div>
+  <% end %>
+</div>

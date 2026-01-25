@@ -1,0 +1,213 @@
+<% content_for :title, @project.name %>
+
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-2">
+          <li>
+            <%= link_to "Projects", projects_path, class: "text-sm font-medium text-gray-500 hover:text-gray-700" %>
+          </li>
+          <li class="flex items-center">
+            <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+            </svg>
+            <span class="ml-2 text-sm font-medium text-gray-900"><%= @project.name %></span>
+          </li>
+        </ol>
+      </nav>
+      <h1 class="mt-2 text-2xl font-bold text-gray-900"><%= @project.name %></h1>
+    </div>
+    <div class="mt-4 sm:mt-0 flex items-center gap-3">
+      <% status_classes = {
+        "active" => "bg-green-100 text-green-800",
+        "completed" => "bg-blue-100 text-blue-800",
+        "archived" => "bg-gray-100 text-gray-800"
+      } %>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium <%= status_classes[@project.status] %>">
+        <%= @project.status.humanize %>
+      </span>
+      <% if policy(@project).edit? %>
+        <%= link_to edit_project_path(@project), class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+          </svg>
+          Edit
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Project Info -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-semibold text-gray-900">Project Details</h3>
+    </div>
+    <div class="px-4 py-5 sm:p-6">
+      <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Department</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @project.department&.name || "No Department" %></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Deadline</dt>
+          <dd class="mt-1 text-sm text-gray-900">
+            <% if @project.deadline.present? %>
+              <% if @project.deadline < Date.current %>
+                <span class="text-red-600"><%= @project.deadline.strftime("%B %d, %Y") %> (Overdue)</span>
+              <% else %>
+                <%= @project.deadline.strftime("%B %d, %Y") %>
+              <% end %>
+            <% else %>
+              No deadline
+            <% end %>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Total Time Spent</dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900"><%= @project.total_time_spent %></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Progress</dt>
+          <dd class="mt-1">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 bg-gray-200 rounded-full h-2">
+                <div class="bg-indigo-600 h-2 rounded-full" style="width: <%= @project.progress_percentage %>%"></div>
+              </div>
+              <span class="text-sm font-medium text-gray-900"><%= @project.progress_percentage %>%</span>
+            </div>
+          </dd>
+        </div>
+        <% if @project.description.present? %>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <dt class="text-sm font-medium text-gray-500">Description</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @project.description %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+
+  <!-- Tasks -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200 flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900">Tasks</h3>
+        <p class="mt-1 text-sm text-gray-500"><%= @project.tasks.count %> total tasks</p>
+      </div>
+      <% if policy(Task).create? %>
+        <%= link_to new_project_task_path(@project), class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+          </svg>
+          Add Task
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if @tasks.any? %>
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Task</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assignee</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+            <th class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @tasks.each do |task| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4">
+                <div>
+                  <%= link_to task.title, task_path(task), class: "text-sm font-medium text-gray-900 hover:text-indigo-600" %>
+                  <% if task.description.present? %>
+                    <p class="text-sm text-gray-500 truncate max-w-xs"><%= task.description %></p>
+                  <% end %>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% if task.user %>
+                  <div class="flex items-center">
+                    <% if task.user.avatar.attached? %>
+                      <%= image_tag task.user.avatar, class: "h-6 w-6 rounded-full object-cover" %>
+                    <% else %>
+                      <div class="h-6 w-6 rounded-full bg-indigo-600 flex items-center justify-center">
+                        <span class="text-xs font-medium text-white"><%= task.user.first_name[0] %><%= task.user.last_name[0] %></span>
+                      </div>
+                    <% end %>
+                    <span class="ml-2 text-sm text-gray-900"><%= task.user.full_name %></span>
+                  </div>
+                <% else %>
+                  <span class="text-sm text-gray-500">Unassigned</span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% priority_classes = {
+                  "low" => "bg-gray-100 text-gray-800",
+                  "medium" => "bg-blue-100 text-blue-800",
+                  "high" => "bg-orange-100 text-orange-800",
+                  "urgent" => "bg-red-100 text-red-800"
+                } %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= priority_classes[task.priority] %>">
+                  <%= task.priority.humanize %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% status_classes = {
+                  "pending" => "bg-gray-100 text-gray-800",
+                  "in_progress" => "bg-yellow-100 text-yellow-800",
+                  "completed" => "bg-green-100 text-green-800",
+                  "blocked" => "bg-red-100 text-red-800"
+                } %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= status_classes[task.status] %>">
+                  <%= task.status.humanize %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <% if task.due_date.present? %>
+                  <% if task.due_date < Date.current && !task.completed? %>
+                    <span class="text-red-600"><%= task.due_date.strftime("%b %d, %Y") %></span>
+                  <% else %>
+                    <%= task.due_date.strftime("%b %d, %Y") %>
+                  <% end %>
+                <% else %>
+                  -
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <%= link_to "View", task_path(task), class: "text-indigo-600 hover:text-indigo-900" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6">
+        <%= render "shared/pagination", pagy: @pagy %>
+      </div>
+    <% else %>
+      <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No tasks</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by creating a new task for this project.</p>
+        <% if policy(Task).create? %>
+          <div class="mt-6">
+            <%= link_to new_project_task_path(@project), class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500" do %>
+              <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+              </svg>
+              Add Task
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

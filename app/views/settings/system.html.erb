@@ -1,0 +1,35 @@
+<% content_for :title, "System Settings" %>
+
+<div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">System Settings</h1>
+    <p class="mt-1 text-sm text-gray-500">
+      Configure system-wide settings (Admin only)
+    </p>
+  </div>
+
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-5 sm:p-6">
+      <dl class="space-y-6">
+        <div class="sm:flex sm:justify-between">
+          <dt class="text-sm font-medium text-gray-900">Screenshot Interval</dt>
+          <dd class="mt-1 text-sm text-gray-500 sm:mt-0">
+            <%= @settings[:screenshot_interval] / 60 %> minutes
+          </dd>
+        </div>
+        <div class="sm:flex sm:justify-between">
+          <dt class="text-sm font-medium text-gray-900">Data Retention</dt>
+          <dd class="mt-1 text-sm text-gray-500 sm:mt-0">
+            <%= @settings[:retention_days] %> days
+          </dd>
+        </div>
+        <div class="sm:flex sm:justify-between">
+          <dt class="text-sm font-medium text-gray-900">Idle Threshold</dt>
+          <dd class="mt-1 text-sm text-gray-500 sm:mt-0">
+            <%= @settings[:idle_threshold] / 60 %> minutes
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</div>

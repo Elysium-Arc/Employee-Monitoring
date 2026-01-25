@@ -1,0 +1,14 @@
+<%= turbo_stream.replace "shift-controls" do %>
+  <%= render "work_sessions/shift_controls", session: nil %>
+<% end %>
+
+<%= turbo_stream.replace "shift-controls-navbar" do %>
+  <%= render "work_sessions/shift_controls", session: nil, variant: :compact %>
+<% end %>
+
+<%= turbo_stream.replace "time_entry_widget" do %>
+  <%= render "dashboard/time_entry_widget",
+             ongoing_session: nil,
+             current_time_entry: nil,
+             active_tasks: [] %>
+<% end %>

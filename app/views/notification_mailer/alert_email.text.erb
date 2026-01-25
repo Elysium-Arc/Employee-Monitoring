@@ -1,0 +1,18 @@
+Hi <%= @recipient.first_name %>,
+
+<%= @notification.title %>
+
+<%= @notification.message %>
+
+<% if @notification.action_path.present? %>
+View details: <%= root_url %><%= @notification.action_path.delete_prefix('/') %>
+<% end %>
+
+<% if @actor.present? %>
+Related to: <%= @actor.full_name %>
+<% end %>
+Time: <%= @notification.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+
+---
+You received this email because you have notifications enabled for this type of alert.
+Manage your notification preferences: <%= root_url %>notification_settings

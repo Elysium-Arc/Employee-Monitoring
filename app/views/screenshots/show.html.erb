@@ -1,0 +1,124 @@
+<% content_for :title, "Screenshot" %>
+
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="sm:flex sm:items-center sm:justify-between">
+    <div>
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-2">
+          <li>
+            <%= link_to "Screenshots", screenshots_path, class: "text-sm font-medium text-gray-500 hover:text-gray-700" %>
+          </li>
+          <li class="flex items-center">
+            <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+            </svg>
+            <span class="ml-2 text-sm font-medium text-gray-900">Screenshot</span>
+          </li>
+        </ol>
+      </nav>
+      <h1 class="mt-2 text-2xl font-bold text-gray-900">Screenshot Details</h1>
+    </div>
+    <% if policy(@screenshot).destroy? %>
+      <div class="mt-4 sm:mt-0">
+        <%= button_to screenshot_path(@screenshot), method: :delete, data: { turbo_confirm: "Are you sure you want to delete this screenshot?" }, class: "inline-flex items-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.519.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" />
+          </svg>
+          Delete
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Screenshot Image -->
+    <div class="lg:col-span-2">
+      <div class="bg-white shadow rounded-lg overflow-hidden">
+        <% if @screenshot.image.attached? %>
+          <%= image_tag @screenshot.image, class: "w-full h-auto" %>
+        <% else %>
+          <div class="aspect-video bg-gray-100 flex items-center justify-center">
+            <svg class="h-16 w-16 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Screenshot Info -->
+    <div>
+      <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-900">Information</h3>
+        </div>
+        <div class="px-4 py-5 sm:p-6 space-y-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">User</dt>
+            <dd class="mt-1">
+              <div class="flex items-center">
+                <% if @screenshot.user.avatar.attached? %>
+                  <%= image_tag @screenshot.user.avatar, class: "h-8 w-8 rounded-full object-cover" %>
+                <% else %>
+                  <div class="h-8 w-8 rounded-full bg-indigo-600 flex items-center justify-center">
+                    <span class="text-sm font-medium text-white"><%= @screenshot.user.first_name[0] %><%= @screenshot.user.last_name[0] %></span>
+                  </div>
+                <% end %>
+                <span class="ml-2 text-sm text-gray-900"><%= @screenshot.user.full_name %></span>
+              </div>
+            </dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Captured At</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @screenshot.captured_at.strftime("%B %d, %Y at %I:%M %p") %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Activity Level</dt>
+            <dd class="mt-1">
+              <% activity_classes = { "active" => "bg-green-100 text-green-800", "idle" => "bg-yellow-100 text-yellow-800", "away" => "bg-red-100 text-red-800" } %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= activity_classes[@screenshot.activity_level] %>">
+                <%= @screenshot.activity_level.humanize %>
+              </span>
+            </dd>
+          </div>
+
+          <% if @screenshot.current_app_name.present? %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Application</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @screenshot.current_app_name %></dd>
+            </div>
+          <% end %>
+
+          <% if @screenshot.current_window_title.present? %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Window Title</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @screenshot.current_window_title %></dd>
+            </div>
+          <% end %>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Mouse Clicks</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @screenshot.mouse_clicks %></dd>
+          </div>
+
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Keystrokes</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @screenshot.keystrokes %></dd>
+          </div>
+
+          <% if @screenshot.work_session %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Work Session</dt>
+              <dd class="mt-1">
+                <%= link_to "View Session", work_session_path(@screenshot.work_session), class: "text-sm text-indigo-600 hover:text-indigo-500" %>
+              </dd>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

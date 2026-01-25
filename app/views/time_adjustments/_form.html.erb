@@ -1,0 +1,109 @@
+<%= form_with model: time_adjustment, local: true, data: { controller: "time-adjustment-form" } do |f| %>
+  <% if time_adjustment.errors.any? %>
+    <div class="rounded-md bg-red-50 p-4 mb-6">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">There were errors with your submission</h3>
+          <div class="mt-2 text-sm text-red-700">
+            <ul role="list" class="list-disc space-y-1 pl-5">
+              <% time_adjustment.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="space-y-6">
+    <!-- Adjustment Type -->
+    <div>
+      <%= f.label :adjustment_type, class: "block text-sm font-medium text-gray-700" %>
+      <%= f.select :adjustment_type,
+          TimeAdjustment.adjustment_types.keys.map { |k| [TimeAdjustment.new(adjustment_type: k).human_adjustment_type, k] },
+          { include_blank: "Select type..." },
+          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+          data: { action: "time-adjustment-form#typeChanged", "time-adjustment-form-target": "typeSelect" } %>
+      <p class="mt-1 text-xs text-gray-500">What type of adjustment are you requesting?</p>
+    </div>
+
+    <!-- Work Session selector (for modify_session_start and modify_session_end) -->
+    <div data-time-adjustment-form-target="sessionField" class="<%= time_adjustment.adjustment_type.in?(['modify_session_start', 'modify_session_end']) ? '' : 'hidden' %>">
+      <%= f.label :adjustable_id, "Select Work Session", class: "block text-sm font-medium text-gray-700" %>
+      <% sessions = time_adjustment.user&.work_sessions&.completed&.order(started_at: :desc)&.limit(30) || [] %>
+      <%= f.select :adjustable_id,
+          sessions.map { |s| ["#{s.started_at.strftime('%b %d, %Y')} - #{s.formatted_duration} (#{s.started_at.strftime('%I:%M %p')} - #{s.ended_at&.strftime('%I:%M %p') || 'ongoing'})", s.id] },
+          { include_blank: "Select a session...", selected: time_adjustment.adjustable_id },
+          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+          data: { action: "time-adjustment-form#sessionChanged", "time-adjustment-form-target": "sessionSelect" } %>
+      <%= f.hidden_field :adjustable_type, value: "WorkSession", data: { "time-adjustment-form-target": "adjustableType" } %>
+      <p class="mt-1 text-xs text-gray-500">Select the work session you want to modify</p>
+    </div>
+
+    <!-- Work Break selector (for modify_break_duration) -->
+    <div data-time-adjustment-form-target="breakField" class="<%= time_adjustment.adjustment_type == 'modify_break_duration' ? '' : 'hidden' %>">
+      <%= f.label :adjustable_id, "Select Break", class: "block text-sm font-medium text-gray-700" %>
+      <% breaks = time_adjustment.user&.work_sessions&.joins(:work_breaks)&.merge(WorkBreak.completed)&.flat_map(&:work_breaks)&.sort_by(&:started_at)&.reverse&.first(30) || [] %>
+      <%= select_tag "time_adjustment[break_id]",
+          options_for_select(
+            breaks.map { |b| ["#{b.started_at.strftime('%b %d, %Y %I:%M %p')} - #{(b.duration / 60).to_i} min", b.id] },
+            time_adjustment.adjustable_type == "WorkBreak" ? time_adjustment.adjustable_id : nil
+          ),
+          include_blank: "Select a break...",
+          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+          data: { action: "time-adjustment-form#breakChanged", "time-adjustment-form-target": "breakSelect" } %>
+      <p class="mt-1 text-xs text-gray-500">Select the break you want to modify</p>
+    </div>
+
+    <!-- Date fields (for add_missed_time and add_manual_entry) -->
+    <div data-time-adjustment-form-target="dateField" class="<%= time_adjustment.adjustment_type.in?(['add_missed_time', 'add_manual_entry']) ? '' : 'hidden' %>">
+      <%= f.label :requested_date, class: "block text-sm font-medium text-gray-700" %>
+      <%= f.date_field :requested_date,
+          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+          max: Date.current %>
+      <p class="mt-1 text-xs text-gray-500">The date for this time entry</p>
+    </div>
+
+    <!-- Start time field -->
+    <div data-time-adjustment-form-target="startTimeField" class="<%= time_adjustment.adjustment_type.in?(['modify_session_start', 'add_missed_time', 'add_manual_entry']) ? '' : 'hidden' %>">
+      <%= f.label :requested_started_at, "Start Time", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.datetime_local_field :requested_started_at,
+          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      <% if time_adjustment.original_started_at.present? %>
+        <p class="mt-1 text-xs text-gray-500">Original: <%= time_adjustment.original_started_at.strftime("%I:%M %p") %></p>
+      <% end %>
+    </div>
+
+    <!-- End time field -->
+    <div data-time-adjustment-form-target="endTimeField" class="<%= time_adjustment.adjustment_type.in?(['modify_session_end', 'modify_break_duration', 'add_missed_time', 'add_manual_entry']) ? '' : 'hidden' %>">
+      <%= f.label :requested_ended_at, "End Time", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.datetime_local_field :requested_ended_at,
+          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      <% if time_adjustment.original_ended_at.present? %>
+        <p class="mt-1 text-xs text-gray-500">Original: <%= time_adjustment.original_ended_at.strftime("%I:%M %p") %></p>
+      <% end %>
+    </div>
+
+    <!-- Reason -->
+    <div>
+      <%= f.label :reason, class: "block text-sm font-medium text-gray-700" %>
+      <%= f.text_area :reason,
+          rows: 4,
+          class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm",
+          placeholder: "Please explain why you need this time adjustment..." %>
+      <p class="mt-1 text-xs text-gray-500">Minimum 10 characters. Be specific about why this adjustment is needed.</p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex items-center justify-end gap-3">
+    <%= link_to "Cancel", time_adjustments_path, class: "text-sm font-semibold text-gray-700 hover:text-gray-900" %>
+    <%= f.submit time_adjustment.persisted? ? "Update Request" : "Submit Request",
+        class: "inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+  </div>
+<% end %>

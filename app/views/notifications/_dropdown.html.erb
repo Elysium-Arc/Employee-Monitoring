@@ -1,0 +1,14 @@
+<div id="notification-dropdown" class="divide-y divide-gray-100">
+  <% if notifications.any? %>
+    <% notifications.each do |notification| %>
+      <%= render partial: "notifications/notification_item", locals: { notification: notification } %>
+    <% end %>
+    <div class="p-2 text-center">
+      <%= link_to "View all notifications", notifications_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
+    </div>
+  <% else %>
+    <div class="p-4 text-center text-gray-500">
+      No notifications
+    </div>
+  <% end %>
+</div>

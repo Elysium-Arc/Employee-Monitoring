@@ -1,0 +1,39 @@
+<% content_for :title, "#{@user.full_name} - Screenshots" %>
+
+<div class="space-y-6">
+  <div>
+    <nav class="flex" aria-label="Breadcrumb">
+      <ol class="flex items-center space-x-2">
+        <li><%= link_to "Team", users_path, class: "text-sm font-medium text-gray-500 hover:text-gray-700" %></li>
+        <li class="flex items-center">
+          <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+          </svg>
+          <%= link_to @user.full_name, user_path(@user), class: "ml-2 text-sm font-medium text-gray-500 hover:text-gray-700" %>
+        </li>
+        <li class="flex items-center">
+          <svg class="h-5 w-5 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+          </svg>
+          <span class="ml-2 text-sm font-medium text-gray-900">Screenshots</span>
+        </li>
+      </ol>
+    </nav>
+    <h1 class="mt-2 text-2xl font-bold text-gray-900">Screenshots for <%= @user.full_name %></h1>
+  </div>
+
+  <% if @screenshots.any? %>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <% @screenshots.each do |screenshot| %>
+        <%= render "screenshots/screenshot", screenshot: screenshot, show_date: true %>
+      <% end %>
+    </div>
+    <div class="mt-6"><%= render "shared/pagination", pagy: @pagy %></div>
+  <% else %>
+    <div class="bg-white shadow rounded-lg">
+      <div class="text-center py-12">
+        <p class="text-sm text-gray-500">No screenshots captured yet.</p>
+      </div>
+    </div>
+  <% end %>
+</div>
