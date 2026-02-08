@@ -37,7 +37,7 @@ gem "redis", "~> 5.0"
 gem "rack-attack", "~> 6.7"
 
 # Pagination
-gem "pagy", "~> 6.0"
+gem "pagy", "~> 43.2"
 
 # Search and filtering
 gem "ransack", "~> 4.1"
